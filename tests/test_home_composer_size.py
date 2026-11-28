@@ -48,7 +48,7 @@ class HomeComposerSize(unittest.TestCase):
         self.assertIn("margin-top:clamp(", models)
 
     def test_c4_the_bubble_has_the_same_stop_button(self):
-        panel_form = re.search(r'<form class="pfoot" id="pform">(.*?)</form>', HTML, re.S)
+        panel_form = re.search(r'<form class="pfoot" id="pform"[^>]*>(.*?)</form>', HTML, re.S)
         self.assertTrue(panel_form, "bubble composer")
         self.assertIn('class="send-btn"', panel_form.group(1))
         # the stop face both send buttons switch to

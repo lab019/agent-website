@@ -260,7 +260,9 @@
     </div>
   </div>
 
-  <div class="feed" id="feed" aria-live="polite"><div class="feed-in" id="feed-in"></div></div>
+  <!-- data-clarity-mask: the conversation (typed or spoken) never shows in Clarity recordings, whatever the
+       dashboard's masking mode (privacy policy, section 10). -->
+  <div class="feed" id="feed" aria-live="polite" data-clarity-mask="True"><div class="feed-in" id="feed-in"></div></div>
 
   <div class="voicebar" id="voicebar" role="status">
     <span class="voicebar-label"><span class="level" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b id="voice-label">Em chamada com o Agente</b><time id="voice-time">00:00</time></span>
@@ -277,7 +279,7 @@
         <button class="btn btn-ghost btn-sm" type="button" id="consent-no">Agora não</button>
       </div>
     </div>
-    <form class="composer" id="composer" autocomplete="off">
+    <form class="composer" id="composer" autocomplete="off" data-clarity-mask="True">
       <label for="q" class="sr" style="position:absolute;left:-9999px">Mensagem para o Agente Lab019</label>
       <textarea id="q" rows="1" placeholder="Pergunte qualquer coisa…"></textarea>
       <div class="composer-row">
@@ -519,7 +521,7 @@
     <div class="cta-band">
       <h2>Traga um processo real.</h2>
       <p>Descreva o que você quer automatizar. O agente responde agora; a equipe da Lab019 continua a conversa quando você quiser.</p>
-      <form class="mini-composer" id="mini">
+      <form class="mini-composer" id="mini" data-clarity-mask="True">
         <input id="mini-q" placeholder="Ex.: cobrar boletos vencidos e avisar quem pagou" aria-label="Descreva seu processo">
         <button class="send-btn" aria-label="Enviar"><svg><use href="#i-up"/></svg></button>
       </form>
@@ -551,8 +553,8 @@
   <div class="phead"><svg class="logo" aria-hidden="true"><use href="#logo019"/></svg><strong>Agente Lab019</strong><span class="pstatus"><span class="live-dot"></span>online</span>
     <button class="pbtn" type="button" id="p-expand" title="Voltar ao centro da página"><svg><use href="#i-min"/></svg></button>
     <button class="pbtn" type="button" id="p-close" title="Fechar"><svg><use href="#i-x"/></svg></button></div>
-  <div class="pbody" id="pbody"></div>
-  <form class="pfoot" id="pform"><textarea id="pq" rows="1" placeholder="Pergunte qualquer coisa…" aria-label="Mensagem para o Agente Lab019"></textarea><button type="button" class="icon-btn" id="p-mic" aria-label="Voz"><svg><use href="#i-mic"/></svg></button><button class="send-btn" aria-label="Enviar"><svg><use href="#i-up"/></svg></button></form>
+  <div class="pbody" id="pbody" data-clarity-mask="True"></div>
+  <form class="pfoot" id="pform" data-clarity-mask="True"><textarea id="pq" rows="1" placeholder="Pergunte qualquer coisa…" aria-label="Mensagem para o Agente Lab019"></textarea><button type="button" class="icon-btn" id="p-mic" aria-label="Voz"><svg><use href="#i-mic"/></svg></button><button class="send-btn" aria-label="Enviar"><svg><use href="#i-up"/></svg></button></form>
 </div>
 
 <script>(function(){function abre(){var h=location.hash;if(h.length<2)return;var d;try{d=document.getElementById(decodeURIComponent(h.slice(1)));}catch(e){return;}if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView();}}window.addEventListener('hashchange',abre);abre();})();</script>
