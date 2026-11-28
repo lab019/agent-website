@@ -420,9 +420,19 @@ function enterChat(callback) {
     rememberMinimized(false)
     syncFab()
   }
+  // Resolves once `callback` has run: with a view transition it runs a frame later, so work that must come after it
+  // (an early failure's notice) waits on the returned promise.
+  let rendered
+  const done = new Promise((resolve) => {
+    rendered = resolve
+  })
   const go = () => {
-    stage.classList.add('is-chat')
-    if (callback) callback()
+    try {
+      stage.classList.add('is-chat')
+      if (callback) callback()
+    } finally {
+      rendered()
+    }
   }
   window.scrollTo({ top: 0 })
   if (!stage.classList.contains('is-chat') && document.startViewTransition && !reduceMotion) {
@@ -431,6 +441,7 @@ function enterChat(callback) {
     go()
   }
   setTimeout(toStage, 0)
+  return done
 }
 
 function resetUi() {
@@ -457,8 +468,9 @@ async function ask(text, fromPanel) {
     addUser(text)
     startTurn()
   }
+  let shown = Promise.resolve()
   if (fromPanel) go()
-  else enterChat(go)
+  else shown = enterChat(go)
   q.value = ''
   autoGrow()
   syncSend()
@@ -470,6 +482,8 @@ async function ask(text, fromPanel) {
     if (sending === asked) ids.start(messageId)
     else if (messageId) ids.drop(messageId)
   } catch (error) {
+    // an early failure (the connection refused at once) must land after the visitor's question and its typing dots
+    await shown
     if (!stopping) fail(error)
   }
 }
