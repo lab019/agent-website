@@ -73,6 +73,7 @@ class Minimalista(unittest.TestCase):
         self.assertIn("grid-auto-flow:column", ways)  # 3 columns, or 2 when the line takes no WhatsApp calls
         self.assertNotIn("grid-template-columns", ways)
         self.assertIn("display:none", rule(".try-row[hidden], .try-ways[hidden], .try-way[hidden]"))
+        self.assertIn("@media (max-width: 900px) { .try-txt b, .try-txt small { white-space:normal; } }", CSS)  # tablet: wrap, never cut
         self.assertIn("grid-auto-flow:row", mobile_rule(".try-ways"))
         self.assertIn("border-top:1px solid var(--border)", mobile_rule(".try-way + .try-way"))
 
