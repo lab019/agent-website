@@ -156,6 +156,31 @@ add('contract')('send with files encodes attachments as base64', async () => {
   })
 })
 
+add('contract')('send carries the paste origin of an attachment and nothing else extra', async () => {
+  await withGateway({}, async (gw, connect) => {
+    const c = await connect()
+    await c.send('', { files: [{ name: 'p.txt', type: 'text/plain', data: 'aGk=', origin: 'paste' }, { name: 'q.txt', type: 'text/plain', data: 'aGk=', origin: 'other' }] })
+    const [req] = gw.requests('POST', '/conversations/me/messages')
+    assert.deepEqual(req.body.attachments, [
+      { name: 'p.txt', mediaType: 'text/plain', data: 'aGk=', origin: 'paste' },
+      { name: 'q.txt', mediaType: 'text/plain', data: 'aGk=' },
+    ])
+  })
+})
+
+add('contract')('send forwards displayMode and traceparent as headers only when given', async () => {
+  await withGateway({}, async (gw, connect) => {
+    const c = await connect()
+    await c.send('a')
+    await c.send('b', { displayMode: 'standalone', traceparent: '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01' })
+    const [plain, rich] = gw.requests('POST', '/conversations/me/messages')
+    assert.equal(plain.headers['x-display-mode'], undefined)
+    assert.equal(plain.headers.traceparent, undefined)
+    assert.equal(rich.headers['x-display-mode'], 'standalone')
+    assert.equal(rich.headers.traceparent, '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01')
+  })
+})
+
 add('network')('a send whose answer is lost is retried with the SAME key: one turn, not two', async () => {
   await withGateway({}, async (gw, connect) => {
     gw.state.failSendAfterProcessing = 1 // the gateway handled it, then the network died
@@ -543,7 +568,7 @@ add('contract')('connect with a rejected key (opaque 404) fails with a coded err
   await gw.close()
 })
 
-// --- markdown: the same subset as chat.js, returned as a safe HTML string ---
+// --- markdown: the subset the chat bubble renders, returned as a safe HTML string ---
 
 add('contract')('markdown escapes raw html and never emits script or event handlers', () => {
   const out = Lab019.markdown('<script>alert(1)</script> <img src=x onerror=alert(1)> a & b "q"')
