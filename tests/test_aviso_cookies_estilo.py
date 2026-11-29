@@ -45,6 +45,23 @@ class CookieNoticeStyle(unittest.TestCase):
     def test_home_pins_the_notice(self):
         self.assertTrue(_pins_notice(SITE / "index.html"))
 
+    def test_notice_reserves_its_space_while_open(self):
+        # Adversarial review of #55: pinned at the bottom, the notice covered the home's chat composer (send button
+        # included) in chat mode. While it is open, analytics.js tells the page how much room it takes, and drops it
+        # when the visitor answers.
+        js = (SITE / "assets" / "analytics.js").read_text(encoding="utf-8")
+        self.assertIn("root.classList.add('has-consent')", js)
+        self.assertIn("root.style.setProperty('--consent-h'", js)
+        self.assertIn("root.classList.remove('has-consent')", js)
+        self.assertIn("root.style.removeProperty('--consent-h')", js)
+
+    def test_home_lifts_what_is_pinned_at_the_bottom(self):
+        css = (SITE / "assets" / "home.css").read_text(encoding="utf-8")
+        for selector in (".has-consent .stage.is-chat", ".has-consent .panel", ".has-consent .fab.is-low"):
+            rule = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", css)
+            self.assertIsNotNone(rule, selector)
+            self.assertIn("var(--consent-h)", rule.group(1), selector)
+
 
 if __name__ == "__main__":
     unittest.main()

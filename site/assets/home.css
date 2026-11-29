@@ -459,3 +459,12 @@ h2 { margin:10px 0 0; font-size:clamp(28px, 3.4vw, 42px); line-height:1.12; lett
   .consent-actions { width:100%; }
   .consent-actions .btn { flex:1; }
 }
+/* Enquanto o aviso está aberto (analytics.js põe has-consent e --consent-h no <html>), o que fica preso no rodapé
+   sobe acima dele: a caixa de mensagem do chat, a do topo da página, o painel flutuante e a bolinha minimizada. */
+.has-consent .stage { padding-bottom:var(--consent-h); }
+.has-consent .stage.is-chat { padding-bottom:var(--consent-h); }
+.has-consent .panel { height:min(560px, calc(100vh - var(--nav-h) - 100px - var(--consent-h))); }
+.has-consent .fab.is-low { bottom:calc(16px + env(safe-area-inset-bottom) + var(--consent-h)); }
+@media (max-width:640px) {
+  .has-consent .panel { height:100dvh; } /* no celular o painel ocupa a tela toda, acima do aviso */
+}
