@@ -12,8 +12,8 @@ import unittest
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "site"
-# Current policy version (bumped on 2026-11-28 when the website's Pixel/Clarity were added to section 10).
-VERSION = "2026-11-28"
+# Current policy version (bumped on 2026-11-29 when the cookie notice text changed and became shared with the app; LIC-3839).
+VERSION = "2026-11-29"
 
 
 def _text(page: str) -> str:
@@ -26,7 +26,7 @@ class PrivacyMeta(unittest.TestCase):
     def test_c1_pt_policy_covers_meta(self):
         t = _text("privacidade")
         self.assertIn(f"Versão: {VERSION}", t)
-        self.assertIn("28 de novembro de 2026", t)
+        self.assertIn("29 de novembro de 2026", t)
         for needle in (
             "Meta Platforms",
             "identificador do clique no anúncio",
@@ -35,7 +35,9 @@ class PrivacyMeta(unittest.TestCase):
             "consentimento (art. 7º, I",
             "Como retirar o consentimento",
             "Configurações",
-            "desmarcada",
+            "aceitou o aviso de cookies",
+            "não vem aceito de antemão",
+            "limpando os cookies do navegador",
             "origem do evento",
             "Por quanto tempo guardamos o IP e o navegador",
             "apagados quando a conta é encerrada",
@@ -46,7 +48,7 @@ class PrivacyMeta(unittest.TestCase):
     def test_c1_en_policy_covers_meta(self):
         t = _text("en/privacy")
         self.assertIn(f"Version: {VERSION}", t)
-        self.assertIn("November 28, 2026", t)
+        self.assertIn("November 29, 2026", t)
         for needle in (
             "Meta Platforms",
             "ad click identifier",
@@ -55,7 +57,9 @@ class PrivacyMeta(unittest.TestCase):
             "consent (art. 7, I",
             "How to withdraw consent",
             "Settings",
-            "unticked",
+            "accepted the cookie notice",
+            "not accepted in advance",
+            "clearing your browser's cookies",
             "its origin (the website)",
             "How long we keep the IP address and browser",
             "erased when the account is closed",
