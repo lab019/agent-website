@@ -4,8 +4,7 @@ as the way to authorize Meta, in both languages.
 
 criterion -> test
 c1 | approved PT text and its EN equivalent in the notice | CookieNotice::test_c1_texts
-c2 | choice is the shared cookie (name, value format, domain, lifetime), not localStorage | CookieNotice::test_c2_shared_cookie_contract
-c2 | accept/decline write the shared cookie with the right attributes (Domain only on lab019.ai hosts) | CookieNotice::test_c2b_accept_and_decline_write_the_shared_cookie
+c2 | accept/decline write the shared cookie with the right attributes (Domain only on lab019.ai hosts) | CookieNotice::test_c2_accept_and_decline_write_the_shared_cookie
 c3 | only the current text version counts; copies that disagree or garbage count as unanswered (script run on a fake DOM) | CookieNotice::test_c3_version_and_fail_closed
 c3 | the old localStorage choice is ignored | CookieNotice::test_c3b_old_localstorage_choice_is_ignored
 c4 | policy: section 10 says one choice serves site and app, in PT and EN | CookieNotice::test_c4_policy_section_10
@@ -88,15 +87,6 @@ class CookieNotice(unittest.TestCase):
             JS,
         )
 
-    def test_c2_shared_cookie_contract(self):
-        self.assertIn("CONSENT_COOKIE = 'lab019_consent'", JS)
-        self.assertIn("CONSENT_TEXT_VERSION = '2026-11-29'", JS)
-        self.assertIn("CONSENT_MAX_AGE = 15552000", JS)
-        self.assertIn("encodeURIComponent(choice + '|' + CONSENT_TEXT_VERSION)", JS)
-        self.assertIn("SameSite=Lax; Secure", JS)
-        self.assertIn("; Domain=.lab019.ai", JS)
-        self.assertNotIn("localStorage", JS)
-
     def test_c3_version_and_fail_closed(self):
         # Behavior: run analytics.js against a fake DOM and see what the visitor gets.
         cases = {
@@ -118,7 +108,7 @@ class CookieNotice(unittest.TestCase):
                 self.assertEqual(r["banner"], banner, r)
                 self.assertEqual(r["gtm"], gtm, r)
 
-    def test_c2b_accept_and_decline_write_the_shared_cookie(self):
+    def test_c2_accept_and_decline_write_the_shared_cookie(self):
         acc = _run_notice("", click="accept", host="lab019.ai")
         self.assertIn("lab019_consent=granted%7C2026-11-29", acc["written"][-1])
         for attr in ("Path=/", "Max-Age=15552000", "SameSite=Lax", "Secure", "Domain=.lab019.ai"):
