@@ -171,8 +171,21 @@
 
     document.body.appendChild(b)
 
+    // Enquanto o aviso está aberto, a página sabe quanto espaço ele ocupa no rodapé (classe has-consent e
+    // --consent-h no <html>), para o que fica preso embaixo (o chat da home) subir e não ficar escondido.
+    var root = document.documentElement
+    function reserve() {
+      root.style.setProperty('--consent-h', b.offsetHeight + 24 + 'px')
+    }
+    root.classList.add('has-consent')
+    reserve()
+    window.addEventListener('resize', reserve)
+
     function dismiss() {
       if (b.parentNode) b.parentNode.removeChild(b)
+      window.removeEventListener('resize', reserve)
+      root.classList.remove('has-consent')
+      root.style.removeProperty('--consent-h')
     }
     b.querySelector('.consent-accept').addEventListener('click', function () {
       grant()
