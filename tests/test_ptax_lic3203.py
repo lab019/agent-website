@@ -1,5 +1,5 @@
 """Aceite LIC-3203: valores em reais dos creditos sem "cerca de", com * e nota,
-e pergunta da PTAX no FAQ da home e da /preco.
+e pergunta da PTAX no FAQ da /preco (a home perdeu o FAQ na LIC-3844; a nota dela aponta para /preco/#ptax).
 
 Somente stdlib. Rodar: python3 -m unittest discover -s tests
 """
@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 PAGES = {"home": SITE / "index.html", "preco": SITE / "preco" / "index.html"}
+FAQ_PAGES = ("preco",)  # pages with the PTAX question and the script that opens it
 CREDIT_TOKENS = re.compile(r"\{\{(?:trial_credit|plan_franchise)\|[^}]*\}\}")
 
 
@@ -84,7 +85,7 @@ class AsteriskAndNote(unittest.TestCase):
                 body = m.group(1)
                 self.assertTrue(re.sub(r"<[^>]+>", "", body).lstrip()
                                 .startswith("*"))
-                self.assertRegex(body, r'href="(?:/)?#ptax"')
+                self.assertRegex(body, r'href="(?:/preco/|/)?#ptax"')
 
     def test_footnote_sits_near_the_price_block(self):
         for name in PAGES:
@@ -97,7 +98,7 @@ class AsteriskAndNote(unittest.TestCase):
 
 class PtaxFaq(unittest.TestCase):
     def test_faq_has_the_ptax_question_with_anchor(self):
-        for name in PAGES:
+        for name in FAQ_PAGES:
             with self.subTest(page=name):
                 item = faq_item(name)
                 self.assertIsNotNone(item, "falta a pergunta da PTAX no FAQ")
@@ -106,7 +107,7 @@ class PtaxFaq(unittest.TestCase):
                                              item, re.S).group(1))
 
     def test_answer_cites_banco_central_selling_ptax_and_exchange_variation(self):
-        for name in PAGES:
+        for name in FAQ_PAGES:
             with self.subTest(page=name):
                 ans = " ".join(html.unescape(
                     re.sub(r"<[^>]+>", " ", faq_item(name) or "")).split())
@@ -121,7 +122,7 @@ class PtaxAnchorOpens(unittest.TestCase):
     # o navegador so abre um <details> fechado se o alvo da ancora estiver
     # DENTRO dele; com o alvo sendo o proprio <details>, so um script abre
     def test_inline_script_opens_details_targeted_by_hash(self):
-        for name in PAGES:
+        for name in FAQ_PAGES:
             with self.subTest(page=name):
                 scripts = InlineScripts(raw(name)).bodies
                 ok = [s for s in scripts

@@ -39,7 +39,9 @@ function fakePage({ popover = true } = {}) {
   const voice = node({ demoLine: 'whatsapp-call' }, true)
   const tel = node({ demoLine: 'call' })
   const number = node({ demoLine: 'number' })
+  const row = node({}, true) // .try-row: the strip with its label, around the links
   const block = node({}, true)
+  block.closest = (selector) => (selector === '.try-row' ? row : null)
   const slot = {
     html: '',
     get firstChild() {
@@ -56,7 +58,7 @@ function fakePage({ popover = true } = {}) {
     querySelectorAll: (selector) => (selector === '[data-demo-line]' ? [text, voice, tel, number] : []),
     querySelector: (selector) => bySelector[selector] || null,
   }
-  return { root, text, voice, tel, number, block, slot, pop }
+  return { root, text, voice, tel, number, block, row, slot, pop }
 }
 
 function click(el) {
@@ -65,7 +67,7 @@ function click(el) {
   return event
 }
 
-test('c2: the WhatsApp call half shows only when the route says the line takes WhatsApp calls', async () => {
+test('c2: the WhatsApp call link shows only when the route says the line takes WhatsApp calls', async () => {
   const cases = [
     { name: 'whatsapp_calls: true', body: { e164: NUMBER, whatsapp_calls: true }, voice: true },
     { name: 'no field (the route today)', body: { e164: NUMBER }, voice: false },
@@ -80,6 +82,7 @@ test('c2: the WhatsApp call half shows only when the route says the line takes W
     const page = fakePage()
     assert.equal(await mountDemoLine(page.root, answer(body), { phone: true }), true, name)
     assert.equal(page.block.hidden, false, `${name}: block shown`)
+    assert.equal(page.row.hidden, false, `${name}: strip and its label shown`)
     assert.equal(page.text.attrs.href, 'https://wa.me/5511900000000', `${name}: text href`)
     assert.equal(page.tel.attrs.href, 'tel:+5511900000000', `${name}: phone href`)
     assert.equal(page.number.textContent, '+55 11 90000-0000', `${name}: number`)
@@ -89,6 +92,7 @@ test('c2: the WhatsApp call half shows only when the route says the line takes W
   const failed = fakePage()
   assert.equal(await mountDemoLine(failed.root, async () => ({ ok: false, status: 503 }), { phone: false }), false)
   assert.equal(failed.block.hidden, true, 'route down: nothing shows')
+  assert.equal(failed.row.hidden, true, 'route down: no label over an empty strip')
   assert.equal(failed.voice.hidden, true)
 })
 

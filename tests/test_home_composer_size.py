@@ -2,7 +2,7 @@
 
 criterion -> test
 c1 | idle composer ~800 px wide, textarea 2 lines at rest growing to 3 with the screen height (the phone keeps its 2-line floor); the chat keeps its width | HomeComposerSize::test_c1_idle_composer_size_and_the_chat_keeps_its_size
-c2 | the hero block is centred in the first screen: no free space pushed below the model cards | HomeComposerSize::test_c2_hero_has_no_blank_strip_at_the_bottom
+c2 | the hero block is centred in the first screen: no free space pushed below the channel strip, only a fixed breath (LIC-3844) | HomeComposerSize::test_c2_hero_has_no_blank_strip_at_the_bottom
 c3 | while the agent answers, the send button turns into a stop button that calls the SDK stop (once more if the run was not registered yet) | tests/sdk/home-controls.test.mjs
 c3 | a stopped answer stays as it was: late events of that question never reopen it nor close the next one | tests/sdk/turn-ids.test.mjs
 c4 | the bubble's send button turns into the same stop button | HomeComposerSize::test_c4_the_bubble_has_the_same_stop_button + tests/sdk/home-controls.test.mjs
@@ -43,9 +43,9 @@ class HomeComposerSize(unittest.TestCase):
         self.assertIn("width:min(var(--chatw), 100% - 32px)", rule(".stage.is-chat .composer-zone"))
 
     def test_c2_hero_has_no_blank_strip_at_the_bottom(self):
-        models = rule(".models")
-        self.assertNotIn("margin-top:auto", models)
-        self.assertIn("margin-top:clamp(", models)
+        self.assertNotIn("margin-top:auto", rule(".try-row"))
+        self.assertIn("padding:28px 16px var(--stage-pb)", rule(".stage"))
+        self.assertIn("calc(var(--stage-pb) + var(--consent-h))", rule(".has-consent .stage"))
 
     def test_c4_the_bubble_has_the_same_stop_button(self):
         panel_form = re.search(r'<form class="pfoot" id="pform"[^>]*>(.*?)</form>', HTML, re.S)

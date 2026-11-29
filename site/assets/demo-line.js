@@ -77,9 +77,9 @@ export async function showCallQr(pop, url, loadQr = () => import('./qr.js')) {
   pop.showPopover()
 }
 
-// With no line (fetch failed) the block stays hidden (the markup ships with [hidden]); so does the WhatsApp call half
-// when the line takes no calls. On a computer, a click on that half opens the QR code instead of the link; where the
-// browser has no popover, or the QR code fails to load, the link opens as is.
+// With no line (fetch failed) the channel strip stays hidden (the markup ships with [hidden]); so does the WhatsApp call
+// link when the line takes no calls. On a computer, a click on that link opens the QR code instead of the link; where
+// the browser has no popover, or the QR code fails to load, the link opens as is.
 export async function mountDemoLine(root = document, fetchImpl = globalThis.fetch, { phone = isPhone(), loadQr } = {}) {
   const links = demoLineLinks(await fetchDemoLine(fetchImpl))
   if (!links) return false
@@ -100,6 +100,10 @@ export async function mountDemoLine(root = document, fetchImpl = globalThis.fetc
     })
   }
   const block = root.querySelector('.try-ways')
-  if (block) block.hidden = false
+  if (block) {
+    block.hidden = false
+    const row = block.closest('.try-row') // the strip around the links, with its label
+    if (row) row.hidden = false
+  }
   return true
 }

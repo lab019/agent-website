@@ -120,9 +120,9 @@ class HomeContent(unittest.TestCase):
         self.assertTrue(any("plan--enterprise" in c for c in self.doc.classes))
         self.assertIn("Enterprise com contas-filhas", self.doc.visible_text())
 
-    def test_home_has_automations_and_governance_sections(self):
+    def test_home_has_automations_and_links_the_security_page(self):
         self.assertIn("automacoes", self.doc.ids)
-        self.assertIn("governanca", self.doc.ids)
+        self.assertIn('href="/seguranca/"', read(""))  # governance left the home (LIC-3844); /seguranca/ covers it
 
     def test_home_does_not_show_tiers_openly(self):
         text = self.doc.visible_text()

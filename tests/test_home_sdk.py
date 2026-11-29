@@ -20,7 +20,7 @@ HOME_JS = (SITE / "assets" / "home.js").read_text(encoding="utf-8")
 
 class Home(unittest.TestCase):
     def test_c3_home_has_the_mock_landmarks_and_no_leftovers(self):
-        for ident in ("stage", "feed", "composer", "recursos", "casos", "seguranca", "como-funciona", "preco", "faq"):
+        for ident in ("stage", "feed", "composer", "recursos", "preco"):
             self.assertRegex(HOME, rf'id="{ident}"', ident)
         for leftover in ("mockbar", "limpo", "agente-aura.mp4</", "P-home"):
             self.assertNotIn(leftover, HOME + (SITE / "assets" / "home.css").read_text(encoding="utf-8"))

@@ -85,7 +85,7 @@ class OgImageTests(unittest.TestCase):
         self.assertEqual(render_og_image.headline_html(home), 'Agentes de IA que atendem, cobram e executam. <span class="accent">Com você no controle.</span>')
         self.assertEqual(render_og_image.eyebrow_text(home), "")  # the hero has no eyebrow: the line is hidden
         support = render_og_image.support_line(home)
-        self.assertEqual(support, "Pergunte qualquer coisa.")
+        self.assertEqual(support, "Este é um deles, ao vivo. Pergunte qualquer coisa.")
         self.assertLessEqual(len(re.sub(r"<[^>]*>", "", support)), render_og_image.SUPPORT_MAX_CHARS)
         page = render_og_image.render_html(render_og_image.TEMPLATE.read_text(encoding="utf-8"), {
             **render_pricing.build_config(PLAN), "headline_html": render_og_image.headline_html(home), "support_line": support, "eyebrow": render_og_image.eyebrow_text(home)})
