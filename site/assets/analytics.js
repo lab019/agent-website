@@ -8,6 +8,14 @@
  * Um único arquivo compartilhado por todas as páginas do site, para o ID do
  * contêiner e a lógica de consentimento viverem em um só lugar.
  *
+ * A escolha vive no cookie `lab019_consent` do domínio lab019.ai inteiro (LIC-3839),
+ * o mesmo contrato do aviso das páginas de entrada do app (agent-web, LIC-3838): quem
+ * respondeu em um não é perguntado no outro. Valor:
+ *   encodeURIComponent('<granted|denied>|<versão do texto>')  →  granted%7C2026-11-29
+ * Só vale a escolha da versão ATUAL do texto; qualquer outra (ou nenhuma) conta como
+ * sem resposta e o aviso aparece. Ao mudar o texto do aviso, suba CONSENT_TEXT_VERSION
+ * aqui e COOKIE_CONSENT_TEXT_VERSION no app, no mesmo dia, junto com a Política.
+ *
  * Configuração: o ID do contêiner NÃO é hardcodado. O token __GTM_CONTAINER_ID__
  * abaixo é substituído no deploy (o workflow do GitHub Pages troca-o pelo valor
  * da Variable GTM_CONTAINER_ID; ver .github/workflows/deploy.yml). Se a landing
@@ -23,7 +31,9 @@
   // === Configuração ===
   // Substituído no deploy. Fica com o token literal em preview local.
   var GTM_ID = '__GTM_CONTAINER_ID__'
-  var STORAGE_KEY = 'lab019-consent' // valor: 'granted' | 'denied'
+  var CONSENT_COOKIE = 'lab019_consent'
+  var CONSENT_TEXT_VERSION = '2026-11-29' // igual a COOKIE_CONSENT_TEXT_VERSION do app
+  var CONSENT_MAX_AGE = 15552000 // 180 dias
 
   // Sem ID válido (token não substituído ou formato inesperado) → recurso inerte:
   // nada carrega e o banner não aparece. O token começa com "__", então não casa
@@ -92,10 +102,49 @@
     document.head.appendChild(s)
   }
 
-  function grant() {
+  // Escolha guardada no cookie, ou null quando não há, está malformada, ilegível (cookies bloqueados) ou quando
+  // há cópias divergentes (só do host × Domain=.lab019.ai): na dúvida vale "sem resposta" e o aviso aparece.
+  function readConsent() {
+    var all
     try {
-      localStorage.setItem(STORAGE_KEY, 'granted')
+      all = document.cookie
+    } catch (e) {
+      return null
+    }
+    var prefix = CONSENT_COOKIE + '='
+    var copies = all
+      .split('; ')
+      .filter(function (c) {
+        return c.indexOf(prefix) === 0
+      })
+      .map(function (c) {
+        return c.slice(prefix.length)
+      })
+    if (!copies.length) return null
+    for (var i = 1; i < copies.length; i++) if (copies[i] !== copies[0]) return null
+    var value
+    try {
+      value = decodeURIComponent(copies[0])
+    } catch (e) {
+      return null
+    }
+    var parts = value.split('|')
+    if (parts[0] !== 'granted' && parts[0] !== 'denied') return null
+    return { choice: parts[0], version: parts[1] || '' }
+  }
+
+  function writeConsent(choice) {
+    var host = window.location.hostname
+    var domain = host === 'lab019.ai' || /\.lab019\.ai$/.test(host) ? '; Domain=.lab019.ai' : ''
+    var value = encodeURIComponent(choice + '|' + CONSENT_TEXT_VERSION)
+    try {
+      document.cookie =
+        CONSENT_COOKIE + '=' + value + '; Path=/; Max-Age=' + CONSENT_MAX_AGE + '; SameSite=Lax; Secure' + domain
     } catch (e) {}
+  }
+
+  // Aplica o "Aceitar": libera o Consent Mode e carrega o GTM. Não grava nada (a escolha já está no cookie).
+  function applyGranted() {
     gtag('consent', 'update', {
       ad_storage: 'granted',
       ad_user_data: 'granted',
@@ -105,21 +154,23 @@
     loadGtm()
   }
 
+  function grant() {
+    writeConsent('granted')
+    applyGranted()
+  }
+
   function deny() {
-    try {
-      localStorage.setItem(STORAGE_KEY, 'denied')
-    } catch (e) {}
+    writeConsent('denied')
     // Permanece tudo negado; nada da Google é carregado.
   }
 
-  var stored = null
-  try {
-    stored = localStorage.getItem(STORAGE_KEY)
-  } catch (e) {}
+  var stored = readConsent()
 
-  // Escolha explícita anterior vence qualquer heurística (inclusive DNT).
-  if (stored === 'granted') return grant()
-  if (stored === 'denied') return
+  // Escolha explícita anterior, do texto atual, vence qualquer heurística (inclusive DNT).
+  if (stored && stored.version === CONSENT_TEXT_VERSION) {
+    if (stored.choice === 'granted') applyGranted()
+    return
+  }
   // Sem escolha ainda: respeita Do Not Track como recusa silenciosa, mas NÃO
   // persiste como decisão do usuário — nada carrega (default já é denied) e, se
   // ele desligar o DNT depois, o banner volta a aparecer para ele poder optar.
@@ -136,8 +187,8 @@
     if (document.getElementById('lab019-consent')) return
 
     var txt = isEn
-      ? 'We use analytics and marketing cookies to understand how the site is used and improve your experience. It’s your call.'
-      : 'Usamos cookies de análise e marketing para entender como o site é usado e melhorar sua experiência. Você decide.'
+      ? 'We use analytics and marketing cookies (Google, Meta and Microsoft) to measure the site and our ads, including telling Meta when an ad leads to a sign-up.'
+      : 'Usamos cookies de análise e marketing (Google, Meta e Microsoft) para medir o site e nossos anúncios, inclusive avisar a Meta quando um anúncio leva a um cadastro.'
     var privHref = isEn ? '/en/privacy/' : '/privacidade/'
     var privLabel = isEn ? 'Privacy Policy' : 'Política de Privacidade'
     var accept = isEn ? 'Accept' : 'Aceitar'
