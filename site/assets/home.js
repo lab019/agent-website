@@ -68,7 +68,7 @@ const config = (() => {
   const base = meta('lab019-api-base').replace(/\/+$/, '')
   return {
     key: KEY_RE.test(key) ? key : '',
-    // The deploy injects the API origin (the same Variable chat.js uses); the SDK wants the gateway path under it.
+    // The deploy injects the API origin (the PUBLIC_API_BASE Variable); the SDK wants the gateway path under it.
     baseUrl: BASE_RE.test(base) ? `${base}/gateway/v1/public` : undefined,
   }
 })()

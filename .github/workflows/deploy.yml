@@ -54,13 +54,13 @@ jobs:
             echo "::warning::GTM_CONTAINER_ID inválido — esperado GTM-XXXXXXX. Publicando sem GTM."
           fi
 
-      # Injeta a configuração do chat ao vivo do hero (assets/chat.js): a WIDGET
+      # Injeta a configuração do chat ao vivo da home (meta tags de site/index.html, lidas por assets/home.js): a WIDGET
       # KEY pública (wgt_…) e a base da API. Não são segredos (a widget key vai em
       # claro no snippet de qualquer embed público e é origin-gated no gateway),
       # mas ficam em Variables para não hardcodar. Sem PUBLIC_WIDGET_KEY o token
       # permanece e o site cai no fallback (ilustração estática, sem bolinha) —
-      # deploy seguro. PUBLIC_API_BASE é opcional: se ausente, o próprio chat.js
-      # usa https://api.lab019.ai.
+      # deploy seguro. PUBLIC_API_BASE é opcional: se ausente, o SDK usa o default
+      # https://api.lab019.ai.
       - name: Inject public chat config
         env:
           PUBLIC_WIDGET_KEY: ${{ vars.PUBLIC_WIDGET_KEY }}
@@ -74,7 +74,7 @@ jobs:
           if [ -z "$key" ]; then
             echo "vars.PUBLIC_WIDGET_KEY não definido — home e widget publicados sem chat ao vivo (a home oferece o caminho alternativo)."
           elif printf '%s' "$key" | grep -qE '^wgt_[A-Za-z0-9._-]+$'; then
-            sed -i "s|__PUBLIC_WIDGET_KEY__|${key}|g" site/assets/chat.js site/index.html
+            sed -i "s|__PUBLIC_WIDGET_KEY__|${key}|g" site/index.html
             echo "PUBLIC_WIDGET_KEY injetada (${key})."
           else
             echo "::warning::PUBLIC_WIDGET_KEY inválido (esperado wgt_…). Publicando sem chat ao vivo."
@@ -82,12 +82,12 @@ jobs:
 
           base="$(printf '%s' "$PUBLIC_API_BASE" | tr -d '[:space:]' | sed 's:/*$::')"
           if [ -z "$base" ]; then
-            echo "vars.PUBLIC_API_BASE não definido — chat.js usa o default https://api.lab019.ai."
+            echo "vars.PUBLIC_API_BASE não definido — o SDK usa o default https://api.lab019.ai."
           elif printf '%s' "$base" | grep -qE '^https?://[A-Za-z0-9.-]+(:[0-9]+)?$'; then
-            sed -i "s|__PUBLIC_API_BASE__|${base}|g" site/assets/chat.js site/index.html
+            sed -i "s|__PUBLIC_API_BASE__|${base}|g" site/index.html
             echo "PUBLIC_API_BASE injetado (${base})."
           else
-            echo "::warning::PUBLIC_API_BASE inválido (esperado https://host). Usando o default do chat.js."
+            echo "::warning::PUBLIC_API_BASE inválido (esperado https://host). Usando o default do SDK."
           fi
 
       # Renderiza preço, franquia e crédito de teste nas páginas (tokens

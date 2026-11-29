@@ -815,7 +815,7 @@ h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; margin: 0; }
 }
 
 /* ============================================================
-   Chat ao vivo (hero) + widget flutuante — ver assets/chat.js.
+   Chat ao vivo (hero) + widget flutuante (estilos do chat.js antigo, removido na LIC-3778).
    O card do hero vira um chat de verdade; quando o hero sai da tela,
    a bolinha aparece no canto superior direito (abaixo do "Testar grátis")
    e abre um painel que continua A MESMA conversa.
@@ -830,7 +830,7 @@ h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; margin: 0; }
 }
 /* "digitando…" e erro — estados que só existem no chat ao vivo. */
 .msg.typing { color: var(--ink-3); }
-/* "digitando…" — três pontinhos animados (montados por assets/chat.js). */
+/* "digitando…" — três pontinhos animados (montados pelo chat.js antigo). */
 .lab019-typing { display: inline-flex; align-items: center; gap: 4px; padding: 2px 0; }
 .lab019-typing span {
   width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3);
@@ -864,7 +864,7 @@ h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; margin: 0; }
 }
 .msg { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* Markdown renderizado na bolha do agente (montado por assets/chat.js via DOM).
+/* Markdown renderizado na bolha do agente (montado pelo chat.js antigo via DOM).
    A bolha do visitante segue texto puro, então estas regras só atingem a resposta
    do agente. Espaçamento de blocos enxuto para não estourar a bolha. */
 .msg.bot > :first-child { margin-top: 0; }
