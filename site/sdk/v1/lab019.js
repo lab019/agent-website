@@ -83,17 +83,19 @@ function toBase64(bytes) {
 }
 
 async function encodeFile(file) {
+  // `origin: 'paste'` marks a large pasted text turned into a .txt: the runtime reads it on demand instead of inlining it
+  const origin = file && file.origin === 'paste' ? { origin: 'paste' } : {}
   if (file && typeof file.arrayBuffer === 'function') {
     const bytes = new Uint8Array(await file.arrayBuffer())
-    return { name: file.name || 'file', mediaType: file.type || 'application/octet-stream', data: toBase64(bytes) }
+    return { name: file.name || 'file', mediaType: file.type || 'application/octet-stream', data: toBase64(bytes), ...origin }
   }
   const name = (file && file.name) || 'file'
   const mediaType = (file && (file.mediaType || file.type)) || 'application/octet-stream'
-  if (file && typeof file.data === 'string') return { name, mediaType, data: file.data }
+  if (file && typeof file.data === 'string') return { name, mediaType, data: file.data, ...origin }
   const raw = file && file.bytes
-  if (raw instanceof ArrayBuffer) return { name, mediaType, data: toBase64(new Uint8Array(raw)) }
+  if (raw instanceof ArrayBuffer) return { name, mediaType, data: toBase64(new Uint8Array(raw)), ...origin }
   if (raw && raw.buffer instanceof ArrayBuffer) {
-    return { name, mediaType, data: toBase64(new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength)) }
+    return { name, mediaType, data: toBase64(new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength)), ...origin }
   }
   throw new Lab019Error('invalid_file')
 }
@@ -307,12 +309,12 @@ class Client {
   }
 
   /** A write that may be retried: same idempotency key, so the gateway runs it once. */
-  async _idempotent(path, body) {
+  async _idempotent(path, body, headers) {
     const key = uuid()
     let last
     for (let attempt = 0; attempt < SEND_ATTEMPTS; attempt++) {
       try {
-        return await this._json('POST', path, { body, headers: { 'x-idempotency-key': key } })
+        return await this._json('POST', path, { body, headers: { ...headers, 'x-idempotency-key': key } })
       } catch (err) {
         last = err
         const retry = err.code === 'network_error' || RETRYABLE_STATUS.has(err.status)
@@ -490,12 +492,19 @@ class Client {
 
   // -- public api -------------------------------------------------------------------------------------------------
 
-  async send(text, { files } = {}) {
+  /**
+   * Send a turn. Optional `displayMode` ('browser' | 'standalone', the surface the visitor is on) and `traceparent`
+   * (W3C trace context, the page being the trace root) ride as request headers; leave them out and nothing is sent.
+   */
+  async send(text, { files, displayMode, traceparent } = {}) {
     const body = {}
     body.text = typeof text === 'string' ? text : ''
     if (files && files.length) body.attachments = await Promise.all(files.map(encodeFile))
     if (!body.text && !body.attachments) throw new Lab019Error('empty_message')
-    const out = await this._idempotent('/conversations/me/messages', body)
+    const headers = {}
+    if (displayMode) headers['x-display-mode'] = displayMode
+    if (traceparent) headers.traceparent = traceparent
+    const out = await this._idempotent('/conversations/me/messages', body, headers)
     return { messageId: out.messageId }
   }
 
@@ -706,7 +715,7 @@ class Voice {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// markdown → safe HTML string (the subset chat.js renders; model output never reaches innerHTML unescaped)
+// markdown → safe HTML string (the subset the chat bubble renders; model output never reaches innerHTML unescaped)
 
 const MD_SAFE_LINK = /^(?:https?:|mailto:)/i
 const MD_FENCE = /^\s*```/
