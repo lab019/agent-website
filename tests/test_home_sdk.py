@@ -4,7 +4,7 @@ criterion -> test (max 2 per criterion; the SDK itself is covered by tests/sdk/s
 c3 | the home keeps the mock's landmarks (stage, composer, panel, sections) and none of the mock's leftovers | Home::test_c3_home_has_the_mock_landmarks_and_no_leftovers
 c3 | links other pages use to reach the home sections still resolve | Home::test_c3_anchors_used_by_other_pages_exist
 c5 | the home talks to the gateway through the SDK and renders no chat.js | Home::test_c5_home_loads_the_sdk_page_and_not_chat_js
-c5 | chat.js is still served and a page that loads it still finds it | Home::test_c5_other_pages_keep_the_widget
+c5 | chat.js is gone (LIC-3778) and no page still loads it | Home::test_c5_chat_js_is_gone_and_no_page_loads_it
 
 Stdlib only.
 """
@@ -41,12 +41,10 @@ class Home(unittest.TestCase):
         self.assertIn('name="lab019-widget-key"', HOME)
         self.assertIn('name="lab019-api-base"', HOME)
 
-    def test_c5_other_pages_keep_the_widget(self):
-        self.assertTrue((SITE / "assets" / "chat.js").is_file())
-        # On the previous main only the home loaded the widget; any page that loads it keeps working because the file stays.
+    def test_c5_chat_js_is_gone_and_no_page_loads_it(self):
+        self.assertFalse((SITE / "assets" / "chat.js").exists())
         for page in SITE.rglob("*.html"):
-            if page != SITE / "index.html" and "chat.js" in page.read_text(encoding="utf-8"):
-                self.assertRegex(page.read_text(encoding="utf-8"), r'src="/?(?:\.\./)*assets/chat\.js')
+            self.assertNotIn("chat.js", page.read_text(encoding="utf-8"), page.name)
 
 
 if __name__ == "__main__":

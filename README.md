@@ -71,24 +71,22 @@ O deploy é automático: ao dar merge na branch `main`, o workflow
    ou registrador) apontando para `lab019.ai` — o GitHub Pages aceita um
    único domínio custom por repositório via `CNAME`.
 
-### Chat ao vivo no hero (Variables)
+### Chat ao vivo na home (Variables)
 
-O card de chat do hero é um **chat de verdade** contra o **canal público de
-widget** do agent-gateway — o mesmo protocolo de sessão do widget embutível
-(`src/widget/client.ts` do agent-web):
+O chat da home é um **chat de verdade** contra a **API pública** do agent-gateway,
+feito pelo SDK JS v1 do próprio site (`site/sdk/v1/lab019.js`, ligado por
+`site/assets/home.js`). O widget embutível dos clientes é outro cliente, no
+agent-web (`src/widget/`).
 
 ```
-POST {gateway}/v1/widget/sessions            { key }          → session_token (wst_) + conversation_id
-POST {gateway}/v1/widget/conversations/{sid}/messages         → 202 { messageId }  (resposta vem pelo SSE)
-GET  {gateway}/v1/widget/conversations/{sid}/events?st=wst_   → SSE (message_delta, done, error, …)
+POST {gateway}/v1/public/sessions        (x-publishable-key: wgt_…) → token de sessão
+POST {gateway}/v1/public/conversations/me/messages                  → resposta pelo SSE
 ```
 
 O **tenant (org) e o agente são resolvidos server-side pela WIDGET KEY** (`wgt_…`),
-origin-gated no gateway — o browser nunca carrega credencial de admin. Quando o
-hero sai da tela, uma bolinha aparece no canto superior direito (abaixo do
-"Testar grátis") e abre um painel que **continua a mesma conversa**; ao voltar ao
-topo, a conversa retoma no card do hero. A sessão é reaproveitada entre reloads
-(localStorage). Toda a lógica vive em [`site/assets/chat.js`](site/assets/chat.js).
+origin-gated no gateway — o browser nunca carrega credencial de admin. A sessão é
+reaproveitada entre reloads (localStorage, chave `lab019:session:<key>`). O contrato
+completo está em https://docs.lab019.ai/guias/sdk-chat-no-site.
 
 A widget key e a base da API **não são hardcodadas** — são injetadas no deploy a
 partir de **repository/environment Variables** (padrão idêntico ao `GTM_CONTAINER_ID`):
@@ -99,7 +97,7 @@ partir de **repository/environment Variables** (padrão idêntico ao `GTM_CONTAI
 | `PUBLIC_API_BASE`   | não         | `https://api.lab019.ai`  | origem da API (o gateway fica em `{base}/gateway`)           |
 
 ¹ Sem `PUBLIC_WIDGET_KEY`, o token não é substituído e o hero permanece como
-**ilustração estática** (sem chat ao vivo, sem bolinha) — deploy seguro, e é
+**ilustração estática** (sem chat ao vivo) — deploy seguro, e é
 exatamente o comportamento no preview local.
 
 Dependências de backend (fora deste repo):
