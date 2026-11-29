@@ -443,3 +443,19 @@ h2 { margin:10px 0 0; font-size:clamp(28px, 3.4vw, 42px); line-height:1.12; lett
 .footer .legal + .legal { margin-top:6px; padding-top:0; border-top:0; }
 .faq a { font-weight:600; }
 .faq details[open] > summary { color:var(--ink); }
+
+/* ---- Aviso de cookies (assets/analytics.js) ----
+   A home não carrega styles.css: sem estas regras o aviso caía sem estilo no fim da página e quase ninguém o via
+   (nem aceitava, então GA4, Pixel e Clarity não carregavam). Mesmo visual das outras páginas. */
+.consent-banner { position:fixed; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:100; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow-lg); animation:consent-in .35s ease both; }
+@keyframes consent-in { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+.consent-inner { max-width:var(--maxw); margin:0 auto; padding:16px 20px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+.consent-text { margin:0; color:var(--ink-2); font-size:14.5px; line-height:1.55; flex:1 1 320px; }
+.consent-text a { color:var(--brand-ink); text-decoration:underline; }
+.consent-actions { display:flex; gap:10px; flex:0 0 auto; }
+.consent-actions .btn { font-size:15px; padding:10px 20px; }
+@media (max-width:560px) {
+  .consent-inner { padding:14px 16px; gap:12px; }
+  .consent-actions { width:100%; }
+  .consent-actions .btn { flex:1; }
+}
