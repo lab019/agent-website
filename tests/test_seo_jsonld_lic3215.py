@@ -33,12 +33,11 @@ ALLOWED_SAMEAS = {"https://github.com/lab019"}
 
 HOME = SITE / "index.html"
 PRICING = SITE / "preco" / "index.html"
-FAQ_PAGES = ["", "automacoes", "especialistas", "handoff", "integracoes", "modelos", "preco", "voz", "whatsapp",
+FAQ_PAGES = ["automacoes", "especialistas", "handoff", "integracoes", "modelos", "preco", "voz", "whatsapp",
              "cobranca-whatsapp", "agendamento-confirmacao", "reativacao-de-clientes", "atendimento-whatsapp"]
 NO_FAQ_PAGES = ["seguranca", "privacidade", "termos", "en/privacy", "en/terms"]
 LEGAL = ["privacidade", "termos", "en/privacy", "en/terms"]
 VIDEOS = {
-    "": ("agente-aura.jpg", "agente-aura.mp4"),
     "handoff": ("handoff.jpg", "handoff.mp4"),
     "voz": ("voz-handoff.jpg", "voz-handoff.mp4"),
 }
@@ -304,9 +303,9 @@ class C4Videos(unittest.TestCase):
                 content = "https://lab019.ai/assets/videos/" + mp4
                 self.assertEqual(v.get("contentUrl"), content)
                 self.assertTrue(asset_exists(content))
-        self.assertEqual(len(seen), 3)
-        self.assertEqual(len({n for n, _ in seen}), 3)
-        self.assertEqual(len({d for _, d in seen}), 3)
+        self.assertEqual(len(seen), len(VIDEOS))
+        self.assertEqual(len({n for n, _ in seen}), len(VIDEOS))
+        self.assertEqual(len({d for _, d in seen}), len(VIDEOS))
 
 
 class C5LegalOpenGraph(unittest.TestCase):
