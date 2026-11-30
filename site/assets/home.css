@@ -97,7 +97,7 @@ h1 { margin:0; font-size:clamp(32px, 4.2vw, 54px); line-height:1.06; letter-spac
 .chip:hover { border-color:#bcd6f0; color:var(--brand-ink); background:var(--brand-soft); }
 
 /* Testar pelo celular, logo abaixo do composer: mensagem no WhatsApp, ligação pelo WhatsApp e ligação telefônica
-   para o número de demonstração. A faixa nasce [hidden]; o demo-line.js mostra quando a linha responde. */
+   para os números configurados no deploy. A faixa nasce [hidden]; o site-lines.js mostra quando há número configurado. */
 .try-row { width:min(840px, 100%); margin:30px auto 0; text-align:center; }
 .try-row[hidden], .try-ways[hidden], .try-way[hidden] { display:none; }
 .try-label { margin:0 0 10px; font-size:13.5px; font-weight:500; color:var(--ink-3); }

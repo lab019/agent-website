@@ -65,6 +65,9 @@ jobs:
         env:
           PUBLIC_WIDGET_KEY: ${{ vars.PUBLIC_WIDGET_KEY }}
           PUBLIC_API_BASE: ${{ vars.PUBLIC_API_BASE }}
+          PUBLIC_WHATSAPP_NUMBER: ${{ vars.PUBLIC_WHATSAPP_NUMBER }}
+          PUBLIC_PHONE_NUMBER: ${{ vars.PUBLIC_PHONE_NUMBER }}
+          PUBLIC_WHATSAPP_CALLS: ${{ vars.PUBLIC_WHATSAPP_CALLS }}
         run: |
           # Trim e validação ANTES do sed: um valor com caractere inesperado não
           # pode chegar ao sed. Usamos "|" como delimitador (a base tem "://"), e
@@ -89,6 +92,26 @@ jobs:
           else
             echo "::warning::PUBLIC_API_BASE inválido (esperado https://host). Usando o default do SDK."
           fi
+
+          # Botões de WhatsApp e telefone da home (meta tags lidas por assets/site-lines.js). Opcionais: vazio vira
+          # content="" e o botão não aparece. Valor definido e inválido FALHA o deploy, citando a variável. A validação
+          # vem antes do sed, então o valor não carrega caractere especial. O número não vai para o log.
+          for var in PUBLIC_WHATSAPP_NUMBER PUBLIC_PHONE_NUMBER; do
+            value="$(printf '%s' "${!var}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+            if [ -n "$value" ] && ! printf '%s' "$value" | grep -qE '^\+[1-9][0-9]{9,14}$'; then
+              echo "::error::${var} inválido (esperado E.164, ex.: +5511900000000, ou vazio)."
+              exit 1
+            fi
+            sed -i "s|__${var}__|${value}|g" site/index.html
+            if [ -n "$value" ]; then echo "${var} injetado."; else echo "${var} não definido — botão oculto."; fi
+          done
+          calls="$(printf '%s' "$PUBLIC_WHATSAPP_CALLS" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          case "$calls" in
+            ""|true|false) ;;
+            *) echo "::error::PUBLIC_WHATSAPP_CALLS inválido (esperado true, false ou vazio)."; exit 1 ;;
+          esac
+          sed -i "s|__PUBLIC_WHATSAPP_CALLS__|${calls}|g" site/index.html
+          echo "PUBLIC_WHATSAPP_CALLS: ${calls:-vazio}."
 
       # Renderiza preço, franquia e crédito de teste nas páginas (tokens
       # {{plan_price|…}}, {{plan_franchise|…}}, {{trial_credit|…}}) a partir do
