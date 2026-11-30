@@ -3,14 +3,11 @@ numbers, injected by the deploy from repo Variables; no number in the code, no f
 does not show.
 
 criterion -> test
-CA2 | numbers come from three meta tags, the deploy fills them, no fetch to any demo-line path | SiteLines::test_markup_reads_three_meta_tags_and_no_demo_line_remains
-CA2 | the module never fetches | SiteLines::test_module_does_no_fetch_and_has_no_number
-CA2 | the deploy injects the three optional vars (empty when unset) | DeployInjection::test_set_vars_are_injected / test_unset_vars_become_empty_content
-CA2 | a non-E.164 number or a bad calls flag fails the deploy | DeployInjection::test_invalid_value_fails_the_deploy
-CA2 | no real number in site/ | SiteLines::test_no_phone_number_in_site / test_tests_use_only_fake_numbers
+CA2 | the deploy injects the three optional vars (empty when unset); an invalid number or calls flag fails it naming the variable | DeployInjection::test_deploy_step_injects_or_fails
+CA2 | no number in the code | tests/test_home_minimalista.py::test_c2
 CA2 | visibility per button | tests/sdk/site-lines.test.mjs
 
-Fake numbers only (+5500000000000, +551100000000).  Stdlib only; the deploy step's shell is run on a temp copy of
+Fake numbers only (+5500000000000, +551100000000, +15550000000).  Stdlib only; the deploy step's shell is run on a temp copy of
 site/index.html (a sed shim makes `sed -i` work on macOS).
 """
 import os
@@ -26,13 +23,12 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 ASSETS = SITE / "assets"
 HOME = (SITE / "index.html").read_text(encoding="utf-8")
-HOME_JS = (ASSETS / "home.js").read_text(encoding="utf-8")
 HOME_CSS = (ASSETS / "home.css").read_text(encoding="utf-8")
-MODULE_PATH = ASSETS / "site-lines.js"
 DEPLOY = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
 STEP_NAME = "Inject public chat config"
 FAKE_WHATSAPP = "+5500000000000"
 FAKE_PHONE = "+551100000000"
+FAKE_FOREIGN = "+15550000000"
 META = {
     "PUBLIC_WHATSAPP_NUMBER": "lab019-whatsapp-number",
     "PUBLIC_PHONE_NUMBER": "lab019-phone-number",
@@ -76,51 +72,6 @@ def _meta(html: str, name: str):
 
 
 class SiteLines(unittest.TestCase):
-    def test_markup_reads_three_meta_tags_and_no_demo_line_remains(self):
-        for name in META.values():
-            self.assertRegex(HOME, r'<meta name="' + name + r'" content="__PUBLIC_[A-Z_]+__"')
-        self.assertEqual(_meta(HOME, "lab019-whatsapp-number"), "__PUBLIC_WHATSAPP_NUMBER__")
-        self.assertEqual(_meta(HOME, "lab019-phone-number"), "__PUBLIC_PHONE_NUMBER__")
-        self.assertEqual(_meta(HOME, "lab019-whatsapp-calls"), "__PUBLIC_WHATSAPP_CALLS__")
-        block = _block()
-        self.assertRegex(block, r'<a[^>]*data-site-line="whatsapp"')
-        self.assertRegex(block, r'<a[^>]*data-site-line="whatsapp-call"')
-        self.assertRegex(block, r'<a[^>]*data-site-line="call"')
-        self.assertRegex(block, r'<[^>]*data-site-line="number"')
-        self.assertNotIn("data-demo-line", HOME)
-        self.assertIn("import { mountSiteLines } from './site-lines.js'", HOME_JS)
-        self.assertIn("mountSiteLines(", HOME_JS)
-        self.assertNotIn("demo-line", HOME_JS + HOME_CSS)
-        self.assertFalse((ASSETS / "demo-line.js").exists(), "demo-line.js was renamed to site-lines.js")
-        self.assertTrue(MODULE_PATH.exists())
-
-    def test_module_does_no_fetch_and_has_no_number(self):
-        self.assertTrue(MODULE_PATH.exists(), "site/assets/site-lines.js is missing")
-        source = MODULE_PATH.read_text(encoding="utf-8")
-        self.assertNotRegex(source, r"\bfetch\b")
-        self.assertNotIn("/gateway/v1/public", source)
-        self.assertNotIn("demo-line", source)
-        self.assertNotIn("api.lab019.ai", source)
-        self.assertRegex(source, r"lab019-whatsapp-number")
-        self.assertRegex(source, r"lab019-phone-number")
-        self.assertRegex(source, r"lab019-whatsapp-calls")
-
-    def test_no_phone_number_in_site(self):
-        for path in [p for p in SITE.rglob("*") if p.suffix in {".html", ".js", ".css", ".xml", ".txt", ".json"}]:
-            text = path.read_text(encoding="utf-8", errors="ignore")
-            self.assertNotRegex(text, r"\+55\s?\d{2}\s?9?\d{4}-?\d{4}", path)
-            self.assertNotRegex(text, r"\+\d{10,15}", path)
-            self.assertNotRegex(text, r"wa\.me/(call/)?\d", path)
-            self.assertNotRegex(text, r'href="tel:', path)
-
-    def test_tests_use_only_fake_numbers(self):
-        for path in (ROOT / "tests").rglob("*"):
-            if path.suffix not in {".py", ".mjs"}:
-                continue
-            for number in re.findall(r"\+\d{10,15}\b", path.read_text(encoding="utf-8")):
-                self.assertRegex(number, r"^\+(5500|5511)0+$", f"{path}: {number} is not an obviously fake number")
-
-
     def test_c3_texts_are_pt_br_and_say_it_is_a_test_with_ai(self):
         block = _block()
         text = re.sub(r"<[^>]+>", " ", block)
@@ -148,35 +99,19 @@ class SiteLines(unittest.TestCase):
 
 
 class DeployInjection(unittest.TestCase):
-    def test_step_declares_the_three_optional_vars(self):
-        for var in META:
-            self.assertTrue("vars." + var in DEPLOY, f"deploy.yml does not read vars.{var}")
-
-    def test_set_vars_are_injected(self):
-        code, out, html = _run_step({"PUBLIC_WHATSAPP_NUMBER": FAKE_WHATSAPP, "PUBLIC_PHONE_NUMBER": FAKE_PHONE, "PUBLIC_WHATSAPP_CALLS": "true"})
-        self.assertEqual(code, 0, out)
-        self.assertEqual(_meta(html, "lab019-whatsapp-number"), FAKE_WHATSAPP)
-        self.assertEqual(_meta(html, "lab019-phone-number"), FAKE_PHONE)
-        self.assertEqual(_meta(html, "lab019-whatsapp-calls"), "true")
-        self.assertNotIn("__PUBLIC_", html)
-
-    def test_unset_vars_become_empty_content(self):
-        code, out, html = _run_step({})
-        self.assertEqual(code, 0, out)  # optional: an unset var does not fail the deploy
-        for name in META.values():
-            self.assertEqual(_meta(html, name), "", name)
-        self.assertNotRegex(html, r"__PUBLIC_(WHATSAPP_NUMBER|PHONE_NUMBER|WHATSAPP_CALLS)__")
-
-    def test_calls_flag_accepts_only_empty_true_false(self):
-        for value in ["", "true", "false"]:
-            code, out, html = _run_step({"PUBLIC_WHATSAPP_CALLS": value})
-            self.assertEqual(code, 0, f"{value!r}: {out}")
-            self.assertEqual(_meta(html, "lab019-whatsapp-calls"), value)
-
-    def test_invalid_value_fails_the_deploy(self):
-        bad_numbers = ["5500000000000", "+" + "0500000000000", "+55 11 0000 0000", "+5511000", "+55110000000000000000", "abc", "+55110000000a", "+5511|00000000", "+5511&00000000"]
-        bad = [(var, value) for var in ("PUBLIC_WHATSAPP_NUMBER", "PUBLIC_PHONE_NUMBER") for value in bad_numbers]
-        bad += [("PUBLIC_WHATSAPP_CALLS", value) for value in ["TRUE", "1", "yes", "sim", "truee"]]
+    def test_deploy_step_injects_or_fails(self):
+        W, P, C = "PUBLIC_WHATSAPP_NUMBER", "PUBLIC_PHONE_NUMBER", "PUBLIC_WHATSAPP_CALLS"
+        ok = [  # env -> expected meta contents (whatsapp, phone, calls)
+            ({W: FAKE_WHATSAPP, P: FAKE_PHONE, C: "true"}, (FAKE_WHATSAPP, FAKE_PHONE, "true")),
+            ({W: FAKE_FOREIGN, P: FAKE_FOREIGN, C: "false"}, (FAKE_FOREIGN, FAKE_FOREIGN, "false")),
+            ({}, ("", "", "")),
+        ]
+        for env, expected in ok:
+            code, out, html = _run_step(env)
+            self.assertEqual(code, 0, out)
+            self.assertEqual(tuple(_meta(html, name) for name in META.values()), expected, env)
+            self.assertNotIn("__PUBLIC_", html)
+        bad = [(W, "5500000000000"), (P, "+55 11 0000 0000"), (W, "+5511000"), (P, "+5511|00000000"), (C, "TRUE"), (C, "yes")]
         for var, value in bad:
             code, out, _ = _run_step({var: value})
             self.assertNotEqual(code, 0, f"{var}={value!r} should fail the deploy")

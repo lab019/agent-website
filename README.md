@@ -95,8 +95,8 @@ partir de **repository/environment Variables** (padrão idêntico ao `GTM_CONTAI
 | ------------------- | ----------- | ------------------------ | ------------------------------------------------------------ |
 | `PUBLIC_WIDGET_KEY` | sim¹        | —                        | a widget key pública `wgt_…` (criada no gerenciador de keys) |
 | `PUBLIC_API_BASE`   | não         | `https://api.lab019.ai`  | origem da API (o gateway fica em `{base}/gateway`)           |
-| `PUBLIC_WHATSAPP_NUMBER` | não    | vazio (botão oculto)     | número E.164 do WhatsApp da conta comercial da Lab019 (ex.: `+5511900000000`); inválido falha o deploy |
-| `PUBLIC_PHONE_NUMBER`    | não    | vazio (botão oculto)     | número E.164 do botão "Ligar pelo telefone"; inválido falha o deploy |
+| `PUBLIC_WHATSAPP_NUMBER` | não    | vazio (botão oculto)     | número E.164 de qualquer país (`+`, 10 a 15 dígitos; ex.: `+5511900000000`) do WhatsApp da conta comercial da Lab019; inválido falha o deploy |
+| `PUBLIC_PHONE_NUMBER`    | não    | vazio (botão oculto)     | número E.164 de qualquer país do botão "Ligar pelo telefone"; inválido falha o deploy |
 | `PUBLIC_WHATSAPP_CALLS`  | não    | `false`                  | `true` mostra o botão "Ligar no WhatsApp" (exige `PUBLIC_WHATSAPP_NUMBER`); só `true`, `false` ou vazio |
 
 ¹ Sem `PUBLIC_WIDGET_KEY`, o token não é substituído e o hero permanece como

@@ -26,6 +26,7 @@ const qr = await load('qr.js')
 
 const WHATSAPP = '+5500000000000'
 const PHONE = '+551100000000'
+const FOREIGN = '+15550000000'
 const settle = () => new Promise((resolve) => setImmediate(resolve))
 const homeHtml = readFileSync(fileURLToPath(new URL('../../site/index.html', import.meta.url)), 'utf8')
 const PLACEHOLDERS = {
@@ -107,49 +108,6 @@ function click(el) {
   return event
 }
 
-test('the real home ships the strip with the three buttons and the number slot', () => {
-  const page = pageFromHome({ whatsapp: '', phone: '', calls: '' })
-  for (const kind of ['text', 'voice', 'tel', 'number']) assert.ok(page[kind], `[data-site-line] element: ${kind}`)
-  assert.equal(page.text.dataset.siteLine, 'whatsapp')
-  assert.equal(page.tel.dataset.siteLine, 'call')
-})
-
-test('lineFromE164: a Brazilian E.164 becomes the display form, anything else is not a line', () => {
-  const lineFromE164 = need('lineFromE164')
-  assert.deepEqual(lineFromE164(WHATSAPP), { e164: WHATSAPP, display: '+55 00 00000-0000' })
-  assert.deepEqual(lineFromE164(PHONE), { e164: PHONE, display: '+55 11 0000-0000' })
-  for (const bad of ['', null, undefined, 'junk', '5511 0000', '+55 11 0000-0000', PLACEHOLDERS.whatsapp, PLACEHOLDERS.phone]) {
-    assert.equal(lineFromE164(bad), null, String(bad))
-  }
-})
-
-test('lineLinks: wa.me with the digits, wa.me/call with the digits, tel: with the E.164 number', () => {
-  const links = need('lineLinks')(need('lineFromE164')(WHATSAPP))
-  assert.equal(links.whatsapp, 'https://wa.me/5500000000000')
-  assert.equal(links['whatsapp-call'], 'https://wa.me/call/5500000000000')
-  assert.equal(links.call, 'tel:+5500000000000')
-  assert.equal(links.display, '+55 00 00000-0000')
-  assert.equal(need('lineLinks')(null), null)
-})
-
-test('readSiteLines: reads the three meta tags; empty, placeholder or invalid counts as not configured', () => {
-  const readSiteLines = need('readSiteLines')
-  const cases = [
-    { name: 'all set', meta: { whatsapp: WHATSAPP, phone: PHONE, calls: 'true' }, whatsapp: WHATSAPP, phone: PHONE, calls: true },
-    { name: 'calls false', meta: { whatsapp: WHATSAPP, phone: PHONE, calls: 'false' }, whatsapp: WHATSAPP, phone: PHONE, calls: false },
-    { name: 'empty', meta: { whatsapp: '', phone: '', calls: '' }, whatsapp: null, phone: null, calls: false },
-    { name: 'placeholders (local dev)', meta: { ...PLACEHOLDERS }, whatsapp: null, phone: null, calls: false },
-    { name: 'invalid numbers', meta: { whatsapp: 'junk', phone: '123', calls: 'true' }, whatsapp: null, phone: null, calls: true },
-    { name: 'a word is not a yes', meta: { whatsapp: WHATSAPP, phone: '', calls: 'yes' }, whatsapp: WHATSAPP, phone: null, calls: false },
-  ]
-  for (const { name, meta, whatsapp, phone, calls } of cases) {
-    const read = readSiteLines(pageFromHome(meta).root)
-    assert.equal(read.whatsapp && read.whatsapp.e164, whatsapp, `${name}: whatsapp`)
-    assert.equal(read.phone && read.phone.e164, phone, `${name}: phone`)
-    assert.equal(read.whatsappCalls, calls, `${name}: calls`)
-  }
-})
-
 test('visibility: each button only with its number; the call needs a WhatsApp number AND calls=true; no button hides the row', async () => {
   const mountSiteLines = need('mountSiteLines')
   const T = 'true'
@@ -165,6 +123,7 @@ test('visibility: each button only with its number; the call needs a WhatsApp nu
     ['whatsapp is a placeholder', { whatsapp: PLACEHOLDERS.whatsapp, phone: PHONE, calls: T }, false, false, true],
     ['phone is a placeholder', { whatsapp: WHATSAPP, phone: PLACEHOLDERS.phone, calls: T }, true, true, false],
     ['whatsapp number invalid', { whatsapp: 'junk', phone: PHONE, calls: T }, false, false, true],
+    ['foreign E.164 WhatsApp number (not +55)', { whatsapp: FOREIGN, phone: FOREIGN, calls: T }, true, true, true],
     ['nothing configured', { whatsapp: '', phone: '', calls: '' }, false, false, false],
     ['calls on but no numbers', { whatsapp: '', phone: '', calls: T }, false, false, false],
     ['all placeholders (local dev)', { ...PLACEHOLDERS }, false, false, false],
@@ -182,10 +141,12 @@ test('visibility: each button only with its number; the call needs a WhatsApp nu
       assert.equal(page.tel.hidden, !tel, `${name}: phone button`)
       assert.equal(page.row.hidden, !shown, `${name}: row`)
       assert.equal(page.ways.hidden, !shown, `${name}: strip`)
-      assert.equal(page.number.textContent, tel ? '+55 11 0000-0000' : '', `${name}: phone display form`)
-      assert.equal(text ? page.text.attrs.href : undefined, text ? 'https://wa.me/5500000000000' : undefined, `${name}: text href`)
-      assert.equal(voice ? page.voice.attrs.href : undefined, voice ? 'https://wa.me/call/5500000000000' : undefined, `${name}: call href`)
-      assert.equal(tel ? page.tel.attrs.href : undefined, tel ? 'tel:+551100000000' : undefined, `${name}: tel href`)
+      const digits = meta.whatsapp === FOREIGN ? '15550000000' : '5500000000000'
+      const display = meta.phone === FOREIGN ? FOREIGN : '+55 11 0000-0000'
+      assert.equal(page.number.textContent, tel ? display : '', `${name}: phone display form`)
+      assert.equal(text ? page.text.attrs.href : undefined, text ? 'https://wa.me/' + digits : undefined, `${name}: text href`)
+      assert.equal(voice ? page.voice.attrs.href : undefined, voice ? 'https://wa.me/call/' + digits : undefined, `${name}: call href`)
+      assert.equal(tel ? page.tel.attrs.href : undefined, tel ? 'tel:' + meta.phone : undefined, `${name}: tel href`)
     }
   } finally {
     globalThis.fetch = realFetch

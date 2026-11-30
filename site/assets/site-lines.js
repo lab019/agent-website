@@ -5,19 +5,20 @@
  *
  * The numbers are NOT in this repo: the deploy writes them into three meta tags of index.html from repo Variables
  * (lab019-whatsapp-number, lab019-phone-number, lab019-whatsapp-calls). Nothing is fetched. An empty meta, one still
- * holding its __PUBLIC_…__ placeholder (local dev) or a number that is not a Brazilian E.164 means "not configured", and
+ * holding its __PUBLIC_…__ placeholder (local dev) or a number that is not a valid E.164 means "not configured", and
  * that button stays hidden. The WhatsApp call button needs a WhatsApp number AND calls set to exactly "true".
  * wa.me/call only opens in WhatsApp on a phone, so on a computer it opens a QR code of the same link to scan with the
  * phone (qr.js, loaded on the first click).
  * Markup carries only data-site-line="whatsapp|whatsapp-call|call|number"; mountSiteLines() fills href and text.
  */
 
-// E.164 "+55" + area code + 8 or 9 digits -> { e164, display: "+55 AA NNNNN-NNNN" }; anything else -> null.
+// Any E.164 number (same rule as the deploy: "+", a non-zero digit, 9 to 14 more digits) -> { e164, display }; anything
+// else -> null. Display is "+55 AA NNNN(N)-NNNN" for +55 with 10 or 11 national digits, otherwise "+<digits>" as is.
 export function lineFromE164(e164) {
-  const match = /^\+55(\d{2})(\d{4,5})(\d{4})$/.exec(String(e164 || '').trim())
-  if (!match) return null
-  const [, area, first, last] = match
-  return { e164: match[0], display: `+55 ${area} ${first}-${last}` }
+  const value = String(e164 || '').trim()
+  if (!/^\+[1-9][0-9]{9,14}$/.test(value)) return null
+  const br = /^\+55(\d{2})(\d{4,5})(\d{4})$/.exec(value)
+  return { e164: value, display: br ? `+55 ${br[1]} ${br[2]}-${br[3]}` : value }
 }
 
 // wa.me takes the digits only; tel: takes the E.164 number. Whether the WhatsApp call link shows is up to mountSiteLines.
