@@ -12,7 +12,7 @@
  * Os textos desta página ficam aqui, não no SDK: o SDK só devolve códigos de erro.
  */
 import { createTurnIds } from './turn-ids.js'
-import { mountDemoLine } from './demo-line.js'
+import { mountSiteLines } from './site-lines.js'
 import { askStop, bubble, busyCycles, minimizedStore, sendButtons } from './home-controls.js'
 
 const SDK_URL = '/sdk/v1/lab019.js'
@@ -571,7 +571,7 @@ $('#mini').addEventListener('submit', (event) => {
   field.value = ''
 })
 
-mountDemoLine(document)
+mountSiteLines(document)
 
 document.addEventListener('click', (event) => {
   const asking = event.target.closest('[data-ask]')

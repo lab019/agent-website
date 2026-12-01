@@ -2,7 +2,7 @@
 
 criterion -> test (max 2 per criterion)
 c1 | hero: the title and a one-line subtitle (no "ao vivo" pill, no paragraph); three suggestions: price, a person, free trial | Minimalista::test_c1_short_hero_and_three_suggestions
-c2 | under the composer, a strip to try the agent by WhatsApp message, WhatsApp call and phone call, hidden until the demo line answers, never with a number in the markup, gone in the conversation, one column on the phone | Minimalista::test_c2_channel_strip_under_the_composer + tests/sdk/demo-line.test.mjs c2
+c2 | under the composer, a strip to try the agent by WhatsApp message, WhatsApp call and phone call, hidden until a site number is configured, never with a number in the markup, gone in the conversation, one column on the phone | Minimalista::test_c2_channel_strip_under_the_composer + tests/sdk/site-lines.test.mjs c2
 c3 | below the fold only what the agent does, the two plans (Plano Lab019 and Enterprise) and the closing call; use cases, security, how it works and the FAQ leave the page, with their structured data | Minimalista::test_c3_only_features_plans_and_closing_below_the_fold
 c4 | "Conversar sobre Enterprise" and "Conversar com a Lab019" open the conversation on the site, never an e-mail | Minimalista::test_c4_sales_buttons_open_the_conversation
 c5 | the footer says the agent works with 10 AI providers; no page links to a home section that left | Minimalista::test_c5_footer_providers_and_no_dead_home_anchors
@@ -55,18 +55,18 @@ class Minimalista(unittest.TestCase):
 
     def test_c2_channel_strip_under_the_composer(self):
         row = re.search(r'<div class="try-row" hidden>.*?</nav>\s*</div>', HOME, re.S)
-        self.assertTrue(row, "the strip ships hidden; demo-line.js shows it")
+        self.assertTrue(row, "the strip ships hidden; site-lines.js shows it")
         row = row.group(0)
         self.assertLess(HOME.index('<div class="composer-zone">'), HOME.index('<div class="try-row"'))
         self.assertLess(HOME.index('<div class="try-row"'), HOME.index("</section>", HOME.index('<div class="composer-zone">')))
         self.assertIn("Prefere o WhatsApp ou o telefone? Sem cadastro.", text(row))
         self.assertRegex(row, r'<nav class="try-ways" hidden ')
-        links = re.findall(r'<a class="try-way" data-demo-line="([\w-]+)"( hidden)? href="#"[^>]*>(.*?)</a>', row, re.S)
+        links = re.findall(r'<a class="try-way" data-site-line="([\w-]+)"( hidden)? href="#"[^>]*>(.*?)</a>', row, re.S)
         self.assertEqual([(kind, hidden) for kind, hidden, _ in links],
                          [("whatsapp", ""), ("whatsapp-call", " hidden"), ("call", "")])
         self.assertEqual([text(body) for _, _, body in links],
                          ["Mensagem no WhatsApp Texto ou áudio", "Ligar no WhatsApp Novo Chamada de voz pelo app", "Ligar pelo telefone"])
-        self.assertIn('<small data-demo-line="number"></small>', row)  # demo-line.js writes the number
+        self.assertIn('<small data-site-line="number"></small>', row)  # site-lines.js writes the number
         self.assertNotRegex(HOME, r"wa\.me/\d|tel:\+?\d")
         self.assertIn(".stage.is-chat .try-row", CSS)
         ways = rule(".try-ways")
