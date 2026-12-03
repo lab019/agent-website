@@ -14,6 +14,11 @@ the HTML files, so no price is ever written in the repo or in a repo Variable:
                                     no symbol), for structured data
     {{plan_franchise|fallback}}  -> the same amount: the whole monthly fee becomes credits
     {{trial_credit|fallback}}    -> trial credit in whole reais (micro-USD x rate, half-up)
+    {{plan_endpoint|fallback}}   -> the plan URL the build read, for the browser (LIC-3885)
+
+Outside JSON-LD, price/franchise/trial values come wrapped in <span data-plan="price|franchise|trial">
+so assets/live-pricing.js can refresh them when the page opens; the build value stays in the HTML
+as the reserve (no JS, SEO, network failure). Inside JSON-LD the value is plain text.
 
 PUBLIC_API_BASE defaults to https://api.lab019.ai. If the billing is unreachable or
 answers something unusable, the build FAILS with a message naming the billing and no
@@ -31,7 +36,9 @@ import urllib.request
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
-TOKEN_PATTERN = re.compile(r"\{\{(plan_price_number|plan_price|plan_franchise|trial_credit)\|([^}]*)\}\}")
+TOKEN_PATTERN = re.compile(r"\{\{(plan_price_number|plan_price|plan_franchise|trial_credit|plan_endpoint)\|([^}]*)\}\}")
+LD_JSON_PATTERN = re.compile(r'(<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>)', re.DOTALL | re.IGNORECASE)
+LIVE_KEYS = {"plan_price": "price", "plan_franchise": "franchise", "trial_credit": "trial"}
 API_BASE_PATTERN = re.compile(r"https://[A-Za-z0-9.-]+(?::[0-9]{1,5})?", re.ASCII)
 DEFAULT_API_BASE = "https://api.lab019.ai"
 PLAN_PATH = "/billing/v1/public/plan"
@@ -111,9 +118,28 @@ def fetch_plan(base_url, opener=urllib.request.urlopen, timeout=TIMEOUT_SECONDS)
     return payload
 
 
+def _replace(match, config, live):
+    name, fallback = match.groups()
+    value = config.get(name)
+    if value is None:
+        return html.escape(fallback)
+    key = LIVE_KEYS.get(name)
+    if live and key:
+        return '<span data-plan="%s">%s</span>' % (key, value)
+    return value
+
+
 def render(text, config):
-    """Replace every known token with its value, or with its fallback text."""
-    return TOKEN_PATTERN.sub(lambda m: config.get(m.group(1), html.escape(m.group(2))), text)
+    """Replace every known token with its value, or with its fallback text.
+
+    Values outside JSON-LD blocks are wrapped in a data-plan span for the live refresh;
+    inside JSON-LD (odd parts of the split) they stay plain text so the JSON is valid.
+    """
+    parts = LD_JSON_PATTERN.split(text)
+    return "".join(
+        TOKEN_PATTERN.sub(lambda m: _replace(m, config, live=index % 2 == 0), part)
+        for index, part in enumerate(parts)
+    )
 
 
 def _api_base(env):
@@ -131,7 +157,9 @@ def main(argv, env=None, opener=urllib.request.urlopen):
         return 2
     env = os.environ if env is None else env
     try:
-        config = build_config(fetch_plan(_api_base(env), opener=opener))
+        base = _api_base(env)
+        config = build_config(fetch_plan(base, opener=opener))
+        config["plan_endpoint"] = base + PLAN_PATH
     except PlanUnavailable as exc:
         print("error: site not rendered: %s" % exc, file=sys.stderr)
         return 1

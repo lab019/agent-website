@@ -112,7 +112,9 @@ def parse_rendered(rel):
     import render_pricing
     html = (SITE / rel).read_text(encoding="utf-8")
     p = Page()
-    p.feed(render_pricing.render(html, render_pricing.build_config(FIXTURE_PLAN)))
+    rendered = render_pricing.render(html, render_pricing.build_config(FIXTURE_PLAN))
+    # the live-refresh wrapper (LIC-3885) is not visible text: read the page as the visitor sees it
+    p.feed(re.sub(r'<span data-plan="[a-z]+">([^<]*)</span>', r"\1", rendered))
     p.close()
     return p
 
