@@ -117,7 +117,27 @@ class FormatAndRender(unittest.TestCase):
 
     def test_c4_render_replaces_tokens(self):
         cfg = {"plan_price": "R$ 1", "plan_franchise": "R$ 2", "trial_credit": "R$ 3"}
-        self.assertEqual(render_pricing.render(TEMPLATE, cfg), "<p>R$ 1 | R$ 2 | R$ 3</p>")
+        self.assertEqual(
+            render_pricing.render(TEMPLATE, cfg),
+            '<p><span data-plan="price">R$ 1</span> | <span data-plan="franchise">R$ 2</span>'
+            ' | <span data-plan="trial">R$ 3</span></p>',
+        )
+
+    def test_c4_render_keeps_json_ld_plain_and_wraps_the_body(self):
+        page = (
+            '<script type="application/ld+json">{"d": "{{plan_price|x}}", "p": "{{plan_price_number|x}}"}</script>'
+            '<p>{{plan_price|x}}</p>'
+        )
+        cfg = {"plan_price": "R$ 7", "plan_price_number": "7.00"}
+        self.assertEqual(
+            render_pricing.render(page, cfg),
+            '<script type="application/ld+json">{"d": "R$ 7", "p": "7.00"}</script>'
+            '<p><span data-plan="price">R$ 7</span></p>',
+        )
+
+    def test_c4_render_endpoint_token_is_plain_text(self):
+        out = render_pricing.render('<script data-plan-endpoint="{{plan_endpoint|}}"></script>', {"plan_endpoint": "https://h/p"})
+        self.assertEqual(out, '<script data-plan-endpoint="https://h/p"></script>')
 
     def test_c4_render_escapes_fallback_text_of_missing_token(self):
         out = render_pricing.render("{{plan_price|<b>&x</b>}}", {})
@@ -224,8 +244,14 @@ class Main(unittest.TestCase):
                 outs.append((site / "a.html").read_text(encoding="utf-8"))
                 self.assertEqual((site / "sub" / "b.html").read_text(encoding="utf-8"), outs[-1])
                 self.assertEqual((site / "note.txt").read_text(encoding="utf-8"), TEMPLATE)
-        self.assertEqual(outs[0], "<p>R$ 137 | R$ 137 | R$ 20</p>")
-        self.assertEqual(outs[1], "<p>R$ 99,90 | R$ 99,90 | R$ 38</p>")  # 7.5 USD x 5 = 37.5 -> 38
+        def wrapped(price, franchise, trial):
+            return (
+                '<p><span data-plan="price">%s</span> | <span data-plan="franchise">%s</span>'
+                ' | <span data-plan="trial">%s</span></p>' % (price, franchise, trial)
+            )
+
+        self.assertEqual(outs[0], wrapped("R$ 137", "R$ 137", "R$ 20"))
+        self.assertEqual(outs[1], wrapped("R$ 99,90", "R$ 99,90", "R$ 38"))  # 7.5 USD x 5 = 37.5 -> 38
 
     def test_c1_default_api_base_is_lab019(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -247,7 +273,11 @@ class Main(unittest.TestCase):
             site = make_site(tmp)
             code, err = run_main(site, FakeOpener(json.dumps(PLAN)), env=env)
             self.assertEqual(code, 0, err)
-            self.assertEqual((site / "a.html").read_text(encoding="utf-8"), "<p>R$ 137 | R$ 137 | R$ 20</p>")
+            self.assertEqual(
+                (site / "a.html").read_text(encoding="utf-8"),
+                '<p><span data-plan="price">R$ 137</span> | <span data-plan="franchise">R$ 137</span>'
+                ' | <span data-plan="trial">R$ 20</span></p>',
+            )
 
     # c3
     def test_c3_billing_down_fails_build_with_clear_message_and_no_fallback_text(self):
@@ -368,3 +398,34 @@ class NoMonetaryLiterals(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LivePricingWiring(unittest.TestCase):
+    # LIC-3885: every page with a plan token refreshes it when it opens, with the endpoint from the build.
+    def test_c5_every_page_with_a_plan_value_loads_the_live_script_with_the_endpoint_token(self):
+        priced = [
+            f for f in sorted(SITE.rglob("*.html"))
+            if re.search(r"\{\{(plan_price|plan_franchise|trial_credit)\|", f.read_text(encoding="utf-8"))
+        ]
+        self.assertTrue(priced)
+        for f in priced:
+            text = f.read_text(encoding="utf-8")
+            self.assertIn('src="/assets/live-pricing.js"', text, str(f))
+            self.assertIn('data-plan-endpoint="{{plan_endpoint|}}"', text, str(f))
+
+    def test_c5_live_script_holds_no_host_and_no_amount(self):
+        code = (SITE / "assets" / "live-pricing.js").read_text(encoding="utf-8")
+        self.assertNotIn("lab019.ai", code)
+        self.assertNotRegex(code, r"R\$\s*\d")
+
+    def test_c5_built_pages_expose_the_endpoint_the_build_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp) / "site"
+            site.mkdir()
+            (site / "a.html").write_text('<script data-plan-endpoint="{{plan_endpoint|}}"></script>', encoding="utf-8")
+            code, err = run_main(site, FakeOpener(json.dumps(PLAN)), env={"PUBLIC_API_BASE": "https://api.example.test"})
+            self.assertEqual(code, 0, err)
+            self.assertEqual(
+                (site / "a.html").read_text(encoding="utf-8"),
+                '<script data-plan-endpoint="https://api.example.test/billing/v1/public/plan"></script>',
+            )

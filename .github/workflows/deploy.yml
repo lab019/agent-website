@@ -32,6 +32,11 @@ jobs:
       - name: Test SDK contract
         run: node --test tests/sdk/*.test.mjs
 
+      # Preço ao vivo (LIC-3885): com o endpoint devolvendo outro preço a página
+      # mostra o novo; com o endpoint fora, mostra o do build.
+      - name: Test live pricing
+        run: node --test tests/web/*.test.mjs
+
       # Injeta o ID do contêiner do GTM (config, não segredo) a partir de uma
       # Variable do repositório/environment. Sem a Variable, o token permanece e
       # o site fica sem GTM — deploy seguro. Escopo por Environment permite
