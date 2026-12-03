@@ -123,22 +123,6 @@ class FormatAndRender(unittest.TestCase):
             ' | <span data-plan="trial">R$ 3</span></p>',
         )
 
-    def test_c4_render_keeps_json_ld_plain_and_wraps_the_body(self):
-        page = (
-            '<script type="application/ld+json">{"d": "{{plan_price|x}}", "p": "{{plan_price_number|x}}"}</script>'
-            '<p>{{plan_price|x}}</p>'
-        )
-        cfg = {"plan_price": "R$ 7", "plan_price_number": "7.00"}
-        self.assertEqual(
-            render_pricing.render(page, cfg),
-            '<script type="application/ld+json">{"d": "R$ 7", "p": "7.00"}</script>'
-            '<p><span data-plan="price">R$ 7</span></p>',
-        )
-
-    def test_c4_render_endpoint_token_is_plain_text(self):
-        out = render_pricing.render('<script data-plan-endpoint="{{plan_endpoint|}}"></script>', {"plan_endpoint": "https://h/p"})
-        self.assertEqual(out, '<script data-plan-endpoint="https://h/p"></script>')
-
     def test_c4_render_escapes_fallback_text_of_missing_token(self):
         out = render_pricing.render("{{plan_price|<b>&x</b>}}", {})
         self.assertEqual(out, htmllib.escape("<b>&x</b>"))
@@ -396,15 +380,33 @@ class NoMonetaryLiterals(unittest.TestCase):
         self.assertEqual(offenders, [], "fixed monetary value / old var:\n" + "\n".join(offenders[:20]))
 
 
-if __name__ == "__main__":
-    unittest.main()
+class LivePricing(unittest.TestCase):
+    # c5 (LIC-3885): the build feeds the live refresh in the browser; the pages and the script are wired to it.
+    def test_c5_build_wraps_the_body_keeps_json_ld_plain_and_writes_the_endpoint(self):
+        page = (
+            '<script type="application/ld+json">{"d": "{{plan_price|x}}", "p": "{{plan_price_number|x}}"}</script>'
+            "<p>{{plan_price|x}}</p>"
+            '<script src="/assets/live-pricing.js" data-plan-endpoint="{{plan_endpoint|}}" defer></script>'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp) / "site"
+            site.mkdir()
+            (site / "a.html").write_text(page, encoding="utf-8")
+            env = {"PUBLIC_API_BASE": "https://api.example.test"}
+            code, err = run_main(site, FakeOpener(json.dumps(PLAN)), env=env)
+            self.assertEqual(code, 0, err)
+            self.assertEqual(
+                (site / "a.html").read_text(encoding="utf-8"),
+                '<script type="application/ld+json">{"d": "R$ 137", "p": "137.00"}</script>'
+                '<p><span data-plan="price">R$ 137</span></p>'
+                '<script src="/assets/live-pricing.js"'
+                ' data-plan-endpoint="https://api.example.test/billing/v1/public/plan" defer></script>',
+            )
 
-
-class LivePricingWiring(unittest.TestCase):
-    # LIC-3885: every page with a plan token refreshes it when it opens, with the endpoint from the build.
-    def test_c5_every_page_with_a_plan_value_loads_the_live_script_with_the_endpoint_token(self):
+    def test_c5_every_priced_page_loads_the_live_script_and_the_script_has_no_host_or_amount(self):
         priced = [
-            f for f in sorted(SITE.rglob("*.html"))
+            f
+            for f in sorted(SITE.rglob("*.html"))
             if re.search(r"\{\{(plan_price|plan_franchise|trial_credit)\|", f.read_text(encoding="utf-8"))
         ]
         self.assertTrue(priced)
@@ -412,20 +414,10 @@ class LivePricingWiring(unittest.TestCase):
             text = f.read_text(encoding="utf-8")
             self.assertIn('src="/assets/live-pricing.js"', text, str(f))
             self.assertIn('data-plan-endpoint="{{plan_endpoint|}}"', text, str(f))
-
-    def test_c5_live_script_holds_no_host_and_no_amount(self):
         code = (SITE / "assets" / "live-pricing.js").read_text(encoding="utf-8")
         self.assertNotIn("lab019.ai", code)
         self.assertNotRegex(code, r"R\$\s*\d")
 
-    def test_c5_built_pages_expose_the_endpoint_the_build_read(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            site = Path(tmp) / "site"
-            site.mkdir()
-            (site / "a.html").write_text('<script data-plan-endpoint="{{plan_endpoint|}}"></script>', encoding="utf-8")
-            code, err = run_main(site, FakeOpener(json.dumps(PLAN)), env={"PUBLIC_API_BASE": "https://api.example.test"})
-            self.assertEqual(code, 0, err)
-            self.assertEqual(
-                (site / "a.html").read_text(encoding="utf-8"),
-                '<script data-plan-endpoint="https://api.example.test/billing/v1/public/plan"></script>',
-            )
+
+if __name__ == "__main__":
+    unittest.main()

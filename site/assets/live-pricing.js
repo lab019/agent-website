@@ -29,11 +29,17 @@
     if (!plan || typeof plan !== 'object') return null
     if (!isPositiveInt(plan.price_brl_cents) || !isPositiveInt(plan.trial_credits)) return null
     if (typeof plan.fx_brl_per_usd !== 'string') return null
-    var fx = Number(plan.fx_brl_per_usd.trim())
-    if (!Number.isFinite(fx) || fx <= 0) return null
+    // The rate is a decimal string: whole-number math keeps the half-up rounding exactly like the build (Decimal).
+    var rate = /^(\d+)(?:\.(\d+))?$/.exec(plan.fx_brl_per_usd.trim())
+    if (!rate || typeof BigInt !== 'function') return null
+    var fraction = rate[2] || ''
+    var scaled = BigInt(rate[1] + fraction)
+    if (scaled <= BigInt(0)) return null
+    var denominator = BigInt(MICRO) * BigInt('1' + '0'.repeat(fraction.length))
+    var two = BigInt(2)
+    var trial = Number((two * BigInt(plan.trial_credits) * scaled + denominator) / (two * denominator))
     var currency = typeof plan.currency === 'string' ? plan.currency : 'BRL'
     if (!/^[A-Z]{3}$/.test(currency)) return null
-    var trial = Math.round((plan.trial_credits / MICRO) * fx)
     if (trial <= 0) return null
     var price = plan.price_brl_cents / 100
     return { currency: currency, price: price, franchise: price, trial: trial }
