@@ -4,10 +4,10 @@
 <meta charset="utf-8" />
 <title>og-image Lab019</title>
 <!-- Fonte da imagem de prévia de link (1200x630), no visual do hero da home (tema claro: Inter,
-     tokens de site/assets/styles.css). Os valores vêm em tempo de build: preço e franquia do
-     billing (os mesmos tokens das páginas do site) e eyebrow, título (<h1>) e linha de apoio
-     (.hero-sub) da própria home (site/index.html); nada de preço nem de texto da home fica
-     escrito aqui. Render: python3 scripts/render_og_image.py site -->
+     tokens de site/assets/styles.css). Sem preço: a prévia aparece nos posts das redes, que guardam
+     a imagem em cache, e o preço muda; ele fica só nas páginas do site (/preco/). Eyebrow, título
+     (<h1>) e linha de apoio (.hero-sub) vêm da própria home (site/index.html) em tempo de build;
+     nada de texto da home fica escrito aqui. Render: python3 scripts/render_og_image.py site -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -21,27 +21,27 @@
     radial-gradient(440px 280px at 62% 0%, rgba(232, 89, 12, 0.08), transparent 62%); }
   .brand { position: absolute; left: 72px; top: 52px; display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 34px; letter-spacing: -0.01em; line-height: 1; }
   .dot { width: 52px; height: 52px; border-radius: 15px; background: linear-gradient(135deg, #e8590c, #d9480f); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 21px; font-weight: 700; letter-spacing: -0.04em; }
-  .price { position: absolute; right: 72px; top: 44px; text-align: right; line-height: 1.2; }
-  .price .amount { font-weight: 800; font-size: 60px; color: #1864ab; letter-spacing: -0.02em; }
-  .price .unit { font-weight: 500; font-size: 26px; color: #6b7889; }
-  .price .credits { margin-top: 4px; font-weight: 500; font-size: 21px; color: #6b7889; }
-  .eyebrow { position: absolute; left: 72px; top: 196px; font-size: 20px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #1864ab; }
+  .cta { position: absolute; right: 72px; top: 50px; display: flex; align-items: center; gap: 22px; line-height: 1; }
+  .cta .button { background: #e8590c; color: #fff; font-weight: 700; font-size: 26px; padding: 15px 30px; border-radius: 999px; box-shadow: 0 8px 24px rgba(232, 89, 12, 0.28); }
+  .cta .url { font-weight: 600; font-size: 26px; color: #1864ab; }
+  /* eyebrow, título e apoio em fluxo: um título de três linhas empurra o apoio em vez de cobri-lo */
+  .copy { position: absolute; left: 72px; top: 196px; width: 1060px; display: flex; flex-direction: column; gap: 22px; }
+  .eyebrow { margin-bottom: -10px; font-size: 20px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #1864ab; }
   .eyebrow:empty { display: none; }
-  h1 { position: absolute; left: 72px; top: 236px; width: 1060px; font-weight: 700; font-size: 70px; line-height: 1.15; letter-spacing: -0.02em; }
+  h1 { font-weight: 700; font-size: 64px; line-height: 1.15; letter-spacing: -0.02em; }
   h1 .accent { color: #1864ab; }
-  .support { position: absolute; left: 72px; top: 430px; width: 1020px; font-size: 29px; line-height: 1.5; color: #3d4a59; }
+  .support { width: 1020px; font-size: 29px; line-height: 1.5; color: #3d4a59; }
   .support strong { font-weight: 700; color: #0f1720; }
 </style>
 </head>
 <body>
   <div class="glow"></div>
   <div class="brand"><span class="dot">019</span>Lab019</div>
-  <div class="price">
-    <div><span class="amount">{{plan_price|Assinatura}}</span><span class="unit">/mês</span></div>
-    <div class="credits">com {{plan_franchise|créditos}} em créditos inclusos</div>
+  <div class="cta"><span class="button">Teste grátis</span><span class="url">lab019.ai</span></div>
+  <div class="copy">
+    <div class="eyebrow">{{eyebrow}}</div>
+    <h1>{{headline_html}}</h1>
+    <div class="support">{{support_line}}</div>
   </div>
-  <div class="eyebrow">{{eyebrow}}</div>
-  <h1>{{headline_html}}</h1>
-  <div class="support">{{support_line}}</div>
 </body>
 </html>
