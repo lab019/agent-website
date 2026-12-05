@@ -84,6 +84,12 @@ test('os botões "Pergunte ao agente" e o campo do fim da página falam com a me
   assert.equal(doc.field.value, '')
   assert.equal(doc.area.scrolled, 2)
 
+  // The bundle's global is its exports until the widget mounts: only the control surface (with `send`) counts.
+  const win = { Lab019Widget: { boot() {} } }
+  setTimeout(() => (win.Lab019Widget = widget), 30)
+  assert.equal(await home.whenWidget(win, 1000, 5), widget)
+  assert.equal(await home.whenWidget({ Lab019Widget: { boot() {} } }, 40, 5), null)
+
   const offline = fakeDoc({ key: KEY })
   assert.equal(await home.askAgent('Oi', { doc: offline, wait: async () => null }), false)
   assert.equal(offline.fallback.hidden, false)

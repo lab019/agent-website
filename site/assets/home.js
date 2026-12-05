@@ -48,12 +48,15 @@ export function mountChat(doc = document) {
   return true
 }
 
-/** Resolves with window.Lab019Widget once the widget has mounted, or null after `timeout` ms (blocked or offline). */
+/**
+ * Resolves with window.Lab019Widget once the widget has mounted, or null after `timeout` ms (blocked or offline).
+ * The bundle's global is first just its exports (no `send`); the control surface replaces it when the widget mounts.
+ */
 export function whenWidget(win = globalThis, timeout = WIDGET_WAIT_MS, poll = WIDGET_POLL_MS) {
   return new Promise((resolve) => {
     const started = Date.now()
     const look = () => {
-      if (win.Lab019Widget) return resolve(win.Lab019Widget)
+      if (win.Lab019Widget && typeof win.Lab019Widget.send === 'function') return resolve(win.Lab019Widget)
       if (Date.now() - started >= timeout) return resolve(null)
       setTimeout(look, poll)
     }
