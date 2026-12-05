@@ -57,7 +57,7 @@ class CookieNoticeStyle(unittest.TestCase):
 
     def test_home_lifts_what_is_pinned_at_the_bottom(self):
         css = (SITE / "assets" / "home.css").read_text(encoding="utf-8")
-        for selector in (".has-consent .stage.is-chat", ".has-consent .panel", ".has-consent .fab.is-low"):
+        for selector in (".has-consent .stage",):
             rule = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", css)
             self.assertIsNotNone(rule, selector)
             self.assertIn("var(--consent-h)", rule.group(1), selector)
