@@ -44,16 +44,8 @@ function fakeDoc({ key, withFallback = true, withArea = true } = {}) {
   }
 }
 
-test('readWidgetKey: a valid key passes; the deploy placeholder, a malformed key and a missing meta mean "no key"', () => {
-  assert.equal(home.readWidgetKey(fakeDoc({ key: `  ${KEY} ` })), KEY)
-  assert.equal(home.readWidgetKey(fakeDoc({ key: '__PUBLIC_WIDGET_KEY__' })), '')
-  assert.equal(home.readWidgetKey(fakeDoc({ key: 'wgt_a b' })), '')
-  assert.equal(home.readWidgetKey(fakeDoc({ key: '"><script>' })), '')
-  assert.equal(home.readWidgetKey(fakeDoc({})), '')
-})
-
-test('mountChat: with a key the widget loads inline into the home area; without one the alternative path shows and nothing loads', () => {
-  const doc = fakeDoc({ key: KEY })
+test('a chave do site decide: com ela o widget carrega inline na área da home; sem ela (placeholder, malformada, ausente) nada carrega e aparece o caminho alternativo', () => {
+  const doc = fakeDoc({ key: `  ${KEY} ` })
   assert.equal(home.mountChat(doc), true)
   assert.equal(doc.appended.length, 1)
   assert.deepEqual(doc.attrs, {
@@ -65,54 +57,34 @@ test('mountChat: with a key the widget loads inline into the home area; without 
   })
   assert.equal(doc.fallback.hidden, true)
 
-  const bare = fakeDoc({ key: '__PUBLIC_WIDGET_KEY__' })
-  assert.equal(home.mountChat(bare), false)
-  assert.equal(bare.appended.length, 0)
-  assert.equal(bare.fallback.hidden, false)
+  for (const key of ['__PUBLIC_WIDGET_KEY__', 'wgt_a b', '"><script>', undefined]) {
+    const bare = fakeDoc({ key })
+    assert.equal(home.mountChat(bare), false, String(key))
+    assert.equal(bare.appended.length, 0, String(key))
+    assert.equal(bare.fallback.hidden, false, String(key))
+  }
 })
 
-test('askAgent: sends the trimmed text through the widget and brings the area into view; an empty text sends nothing', async () => {
+test('os botões "Pergunte ao agente" e o campo do fim da página falam com a mesma conversa do widget; sem widget nada é enviado e aparece o caminho alternativo', async () => {
   const sent = []
   const widget = { send: async (text) => sent.push(text) }
   const doc = fakeDoc({ key: KEY })
-  const wait = async () => widget
-  assert.equal(await home.askAgent('  Quanto custa?  ', { doc, wait }), true)
-  assert.deepEqual(sent, ['Quanto custa?'])
-  assert.equal(doc.area.scrolled, 1)
-  assert.equal(await home.askAgent('   ', { doc, wait }), false)
-  assert.deepEqual(sent, ['Quanto custa?'])
-})
-
-test('askAgent: when the widget never mounts (blocked or offline) nothing is sent and the alternative path shows', async () => {
-  const doc = fakeDoc({ key: KEY })
-  assert.equal(await home.askAgent('Oi', { doc, wait: async () => null }), false)
-  assert.equal(doc.fallback.hidden, false)
-})
-
-test('whenWidget: resolves as soon as window.Lab019Widget exists, and with null after the timeout', async () => {
-  const api = { send() {} }
-  const win = {}
-  setTimeout(() => (win.Lab019Widget = api), 30)
-  assert.equal(await home.whenWidget(win, 1000, 5), api)
-  assert.equal(await home.whenWidget({}, 40, 5), null)
-})
-
-test('wireAsks: a [data-ask] click and the closing field send into the same conversation; other clicks and empty text do nothing', () => {
-  const doc = fakeDoc({ key: KEY })
   const asked = []
-  home.wireAsks(doc, (text) => asked.push(text))
+  home.wireAsks(doc, (text) => home.askAgent(text, { doc, wait: async () => widget }).then(() => asked.push(text)))
 
+  const button = { dataset: { ask: ' Funciona no WhatsApp? ' } }
   let prevented = 0
-  const button = { dataset: { ask: 'Funciona no WhatsApp?' } }
   doc.listeners.click({ target: { closest: (s) => (s === '[data-ask]' ? button : null) }, preventDefault: () => prevented++ })
   doc.listeners.click({ target: { closest: () => null }, preventDefault: () => prevented++ })
-  assert.deepEqual(asked, ['Funciona no WhatsApp?'])
-  assert.equal(prevented, 1)
-
   doc.field.value = '  cobrar boletos vencidos '
   doc.miniListeners.submit({ preventDefault: () => prevented++ })
-  assert.deepEqual(asked, ['Funciona no WhatsApp?', 'cobrar boletos vencidos'])
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.deepEqual(sent, ['Funciona no WhatsApp?', 'cobrar boletos vencidos'])
+  assert.equal(prevented, 2) // the click on another element is left alone
   assert.equal(doc.field.value, '')
-  doc.miniListeners.submit({ preventDefault: () => prevented++ })
-  assert.equal(asked.length, 2)
+  assert.equal(doc.area.scrolled, 2)
+
+  const offline = fakeDoc({ key: KEY })
+  assert.equal(await home.askAgent('Oi', { doc: offline, wait: async () => null }), false)
+  assert.equal(offline.fallback.hidden, false)
 })

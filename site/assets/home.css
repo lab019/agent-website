@@ -71,7 +71,6 @@ h1 { margin:0; font-size:clamp(32px, 4.2vw, 54px); line-height:1.06; letter-spac
 
 .send-btn { width:42px; height:42px; border-radius:50%; border:0; background:var(--brand); color:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:background var(--t-fast) ease, transform var(--t-fast) ease, opacity var(--t-fast) ease; }
 .send-btn:hover { background:var(--brand-strong); transform:translateY(-1px); }
-.send-btn[disabled] { opacity:.38; cursor:default; transform:none; }
 .send-btn svg { width:19px; height:19px; }
 
 

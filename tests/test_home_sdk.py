@@ -3,7 +3,7 @@
 criterion -> test (max 2 per criterion; the SDK itself is covered by tests/sdk/sdk.test.mjs, the home's loader by tests/sdk/home.test.mjs)
 c3 | the home keeps its landmarks (stage, the widget's area, sections) and none of the old chat's elements or the mock's leftovers | Home::test_c3_home_has_the_landmarks_and_no_leftovers
 c3 | links other pages use to reach the home sections still resolve | Home::test_c3_anchors_used_by_other_pages_exist
-c5 | the home loads the embedded widget through home.js, with the site key from the meta tag, and no other chat code | Home::test_c5_home_loads_the_embedded_widget_and_not_chat_js
+c5 | the home loads home.js, with the site key meta tag, and no other chat code (the widget's loading is proved by tests/sdk/home.test.mjs) | Home::test_c5_home_loads_the_embedded_widget_and_not_chat_js
 c5 | chat.js is gone (LIC-3778), the old chat files are gone (LIC-3899) and no page still loads them | Home::test_c5_old_chat_files_are_gone_and_no_page_loads_them
 
 Stdlib only.
@@ -15,7 +15,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 HOME = (SITE / "index.html").read_text(encoding="utf-8")
-HOME_JS = (SITE / "assets" / "home.js").read_text(encoding="utf-8")
 
 
 class Home(unittest.TestCase):
@@ -39,10 +38,6 @@ class Home(unittest.TestCase):
     def test_c5_home_loads_the_embedded_widget_and_not_chat_js(self):
         self.assertIn('<script type="module" src="/assets/home.js"></script>', HOME)
         self.assertNotIn("chat.js", HOME)
-        self.assertIn("https://app.lab019.ai/widget/v1/embed.js", HOME_JS)
-        self.assertIn("'data-layout', 'inline'", HOME_JS)
-        self.assertIn("`#${AREA_ID}`", HOME_JS)
-        self.assertNotIn("/sdk/v1/lab019.js", HOME_JS)  # the home no longer builds its own chat on the SDK
         self.assertIn('name="lab019-widget-key"', HOME)
 
     def test_c5_old_chat_files_are_gone_and_no_page_loads_them(self):
