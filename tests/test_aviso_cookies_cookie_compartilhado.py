@@ -24,8 +24,9 @@ JS = (SITE / "assets" / "analytics.js").read_text(encoding="utf-8")
 
 
 _HARNESS = r"""
-const src = require('fs').readFileSync(0, 'utf8').split('__GTM_CONTAINER_ID__').join('GTM-TEST123');
 const opts = JSON.parse(process.argv[1]);
+const src = require('fs').readFileSync(0, 'utf8').split('__GTM_CONTAINER_ID__').join('GTM-TEST123')
+  .split('var REQUIRE_CONSENT = false').join('var REQUIRE_CONSENT = ' + (opts.require ? 'true' : 'false'));
 const written = [];
 let banner = false, gtm = false;
 const handlers = {};
@@ -56,9 +57,11 @@ console.log(JSON.stringify({ banner, gtm, written }));
 """
 
 
-def _run_notice(cookie, click=None, host="lab019.ai", old_local_storage=None):
+def _run_notice(cookie, click=None, host="lab019.ai", old_local_storage=None, require_consent=True):
+    # Defaults to the consent-required mode (the notice's contract); the campaign test phase runs without it.
+    opts = {"cookie": cookie, "click": click, "host": host, "old": old_local_storage, "require": require_consent}
     out = subprocess.run(
-        ["node", "-e", _HARNESS, json.dumps({"cookie": cookie, "click": click, "host": host, "old": old_local_storage})],
+        ["node", "-e", _HARNESS, json.dumps(opts)],
         input=JS,
         capture_output=True,
         text=True,
@@ -107,6 +110,17 @@ class CookieNotice(unittest.TestCase):
                 r = _run_notice(cookie)
                 self.assertEqual(r["banner"], banner, r)
                 self.assertEqual(r["gtm"], gtm, r)
+
+    def test_test_phase_loads_gtm_for_everyone_without_notice(self):
+        # Campaign test phase (dez/2026): REQUIRE_CONSENT = false in the shipped file.
+        self.assertIn("var REQUIRE_CONSENT = false", JS)
+        for cookie in ("", "lab019_consent=denied%7C2026-11-29", "lab019_consent=granted%7C2026-11-29"):
+            with self.subTest(cookie=cookie):
+                r = _run_notice(cookie, require_consent=False)
+                self.assertTrue(r["gtm"], r)
+                self.assertFalse(r["banner"], r)
+                # Does not answer the app's notice on the visitor's behalf.
+                self.assertEqual(r["written"], [], r)
 
     def test_c2_accept_and_decline_write_the_shared_cookie(self):
         acc = _run_notice("", click="accept", host="lab019.ai")
