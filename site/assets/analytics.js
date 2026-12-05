@@ -35,6 +35,12 @@
   var CONSENT_TEXT_VERSION = '2026-11-29' // igual a COOKIE_CONSENT_TEXT_VERSION do app
   var CONSENT_MAX_AGE = 15552000 // 180 dias
 
+  // Fase de testes da campanha (dez/2026, decisão do Marcelino): o aviso de cookies sai e o GTM
+  // (GA4, Meta Pixel, Microsoft Clarity) carrega para todo visitante, para medirmos toda visita
+  // que chega dos anúncios. Para voltar a pedir consentimento, troque para true: o aviso, o cookie
+  // `lab019_consent` e o respeito ao Do Not Track voltam exatamente como eram.
+  var REQUIRE_CONSENT = false
+
   // Sem ID válido (token não substituído ou formato inesperado) → recurso inerte:
   // nada carrega e o banner não aparece. O token começa com "__", então não casa
   // com o formato de contêiner e é barrado naturalmente.
@@ -51,6 +57,16 @@
     window.dataLayer.push(arguments)
   }
 
+  if (!REQUIRE_CONSENT) {
+    // Sem aviso: Consent Mode liberado desde o início e GTM carregado já. Não grava o cookie
+    // `lab019_consent`, para não responder pelo visitante no aviso das páginas do app.
+    gtag('consent', 'default', {
+      ad_storage: 'granted',
+      ad_user_data: 'granted',
+      ad_personalization: 'granted',
+      analytics_storage: 'granted',
+    })
+  } else {
   // Consent Mode v2 — tudo negado por padrão até o visitante decidir.
   gtag('consent', 'default', {
     ad_storage: 'denied',
@@ -59,6 +75,7 @@
     analytics_storage: 'denied',
     wait_for_update: 500,
   })
+  }
 
   // Rastreamento de conversão: quando o lead clica num CTA, empurra um evento
   // semântico no dataLayer para o GTM repassar ao GA4 e ao Meta (Lead). Fica
@@ -162,6 +179,11 @@
   function deny() {
     writeConsent('denied')
     // Permanece tudo negado; nada da Google é carregado.
+  }
+
+  if (!REQUIRE_CONSENT) {
+    loadGtm()
+    return
   }
 
   var stored = readConsent()
