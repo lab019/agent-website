@@ -83,8 +83,9 @@ class CookiesSection(unittest.TestCase):
 
     def test_home_chat_is_masked_for_clarity(self):
         html = (SITE / "index.html").read_text(encoding="utf-8")
-        # Every element that shows or takes what the visitor types or says: the conversation feeds and the composers.
-        for element_id in ("feed", "pbody", "composer", "pform", "mini"):
+        # Every element that shows or takes what the visitor types or says: the area of the embedded widget (the
+        # conversation, typed or spoken; the widget masks its own message field too) and the closing-call field.
+        for element_id in ("conversa-lab019", "mini"):
             tag = re.search(rf'<[a-z]+\b[^>]*\bid="{element_id}"[^>]*>', html)
             self.assertIsNotNone(tag, element_id)
             self.assertIn('data-clarity-mask="True"', tag.group(0), element_id)

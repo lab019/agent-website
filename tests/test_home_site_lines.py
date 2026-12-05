@@ -88,9 +88,10 @@ class SiteLines(unittest.TestCase):
         self.assertNotRegex(block, r'type="tel"')
         self.assertNotRegex(block, r"(?i)me liga")
 
-    def test_c5_block_uses_existing_tokens_and_hides_in_chat_state(self):
-        self.assertRegex(HOME, r'(?s)<div class="hero-copy">(?:(?!</div>\s*<div class="feed").)*<nav class="try-ways"')
-        self.assertRegex(HOME_CSS, r"\.stage\.is-chat \.hero-copy[,\s]")  # the block lives in the hero copy and hides with it
+    def test_c5_block_uses_existing_tokens_and_sits_under_the_conversation(self):
+        # the strip sits in the stage, right under the embedded conversation (decision 433: the site keeps its own fixed numbers)
+        self.assertLess(HOME.index('id="conversa-lab019"'), HOME.index('<div class="try-row"'))
+        self.assertLess(HOME.index('<div class="try-row"'), HOME.index("</section>", HOME.index('id="conversa-lab019"')))
         rules = "".join(re.findall(r"\.(?:try-ways?|try-ico|try-txt|try-go|wa-block|wa-split|wa-half|wa-new|tel-way|qr-[\w-]+)[^{]*\{[^}]*\}", HOME_CSS))
         self.assertIn("--support-ink", rules)
         for token in re.findall(r"var\((--[\w-]+)", rules):
