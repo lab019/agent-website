@@ -184,7 +184,7 @@ class PrecoV31(unittest.TestCase):
                    "texto de nivel fora da secao oculta em /preco")
 
     # 2
-    def test_c02_teste_14_dias_creditos_sem_cartao_whatsapp_fora(self):
+    def test_c02_teste_14_dias_creditos_sem_cartao_com_whatsapp(self):
         rt = self.rendered_texts()
         for nome, t in (("/preco", rt["/preco"]), ("home", rt["home"])):
             self.has(t, r"14 dias", nome + ": falta '14 dias'")
@@ -192,13 +192,12 @@ class PrecoV31(unittest.TestCase):
         for nome, t in (("/preco", rt["/preco"]),):  # a home (main) so cita os 14 dias, sem valor
             self.has(t, r"R\$\s?20\*? em cr[eé]ditos", nome + ": falta 'R$ 20 em créditos' (trial da config)")
             self.has(t, r"sem cart[aã]o", nome + ": falta 'sem cartão'")
-            self.has(t, r"whatsapp[^.]{0,80}(fora|n[aã]o (entra|entram|inclui|incluem|vale|valem))"
-                        r"|(fora|n[aã]o inclui|n[aã]o incluem)[^.]{0,80}whatsapp",
-                     nome + ": falta dizer que WhatsApp fica fora do teste")
-        for s in re.split(r"(?<=[.!?])\s+", self.t_wa):
-            if re.search(r"teste", s, re.I) and re.search(r"n[uú]mero", s, re.I) \
-                    and re.search(r"API oficial", s, re.I):
-                self.fail("whatsapp/: frase de teste promete WhatsApp: %r" % s)
+            # Marcelino, 07/12/2026: o teste já vem com um número de WhatsApp e de voz para testar.
+            self.has(t, r"teste[^.]{0,40}n[uú]mero de whatsapp e de voz",
+                     nome + ": falta dizer que o teste já vem com número de WhatsApp e de voz")
+            self.hasnt(t, r"whatsapp[^.]{0,40}fica[m]? fora do teste", nome + ": ainda diz que o WhatsApp fica fora do teste")
+        self.has(self.t_wa, r"teste[^.]{0,80}n[uú]mero de whatsapp e de voz",
+                 "whatsapp/: falta dizer que o teste já vem com número de WhatsApp e de voz")
 
     # 3
     def test_c03_sem_taxa_de_canal(self):
