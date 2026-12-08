@@ -21,7 +21,7 @@
 .hd-badge{position:absolute;left:12px;right:12px;bottom:14px;background:#0f1720;color:#fff;border-radius:12px;padding:11px 13px;font-weight:600;display:flex;gap:8px;align-items:center}
 .hd-badge i{width:10px;height:10px;border-radius:50%;background:#12b886;flex:none}
 .hd-end{position:absolute;inset:0;background:var(--brand,#1971c2);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:26px;font-size:24px;font-weight:800;line-height:1.15}
-.hd-end span{font-size:15px;font-weight:500;margin-top:12px;color:#dceafa}
+.hd-end > span{font-size:15px;font-weight:500;margin-top:12px;color:#dceafa}
 /* voz */
 .hd-call{position:absolute;inset:0;background:#10161e;color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:9px}
 .hd-who{text-align:center}.hd-who b{display:block;font-size:18px}.hd-who em{font-style:normal;color:#9aa7b5;font-size:12px}
@@ -46,6 +46,10 @@
 .hd-chan{display:flex;flex-direction:column;gap:7px;margin-bottom:4px}
 .hd-chan div{border-radius:10px;padding:9px 11px;font-weight:600;font-size:13px;background:#e7f1fb;color:#1971c2}
 @media (prefers-reduced-motion: reduce){.hd-stage [data-t]{transition:none}.hd-ring,.hd-wave s{animation:none}}
-/* Sem JS: mostra só o cartão final, que já diz o essencial. */
-html:not(.js) .hd-stage [data-t]{opacity:0}
-html:not(.js) .hd-stage .hd-end{opacity:1;transform:none}
+/* Navegador sem aspect-ratio (Safari < 15): altura pelo padding, porque todo o conteúdo é absoluto. */
+@supports not (aspect-ratio:4/5){.hd-stage{height:0;padding-top:125%}}
+/* Enquanto o hero-demo.js não assume o palco (sem JS, ou o script não carregou), fica só o cartão final. */
+.hd-stage:not(.hd-on) .hd-end{opacity:1;transform:none}
+.hd-pause{position:absolute;top:8px;right:8px;z-index:2;width:32px;height:32px;border:0;border-radius:50%;background:rgba(15,23,32,.55);color:#fff;font:700 12px/1 Inter,system-ui,sans-serif;cursor:pointer;display:none}
+.hd-on .hd-pause{display:block}
+.hd-pause:focus-visible{outline:2px solid #fff;outline-offset:2px}
