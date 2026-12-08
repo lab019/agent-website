@@ -12,6 +12,8 @@ from urllib.parse import urlparse, unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
+# Páginas cujo fecho fala do teste com WhatsApp.
+WA_PAGES = {"whatsapp", "atendimento-whatsapp", "cobranca-whatsapp", "agendamento-confirmacao", "reativacao-de-clientes"}
 FIXTURE_PLAN = {  # billing payload: plan 137 (franchise = price), trial 5 USD x 4 = R$ 20
     "plan_id": "base",
     "price_brl_cents": 13700,
@@ -198,6 +200,19 @@ class PrecoV31(unittest.TestCase):
             self.hasnt(t, r"whatsapp[^.]{0,40}fica[m]? fora do teste", nome + ": ainda diz que o WhatsApp fica fora do teste")
         self.has(self.t_wa, r"teste[^.]{0,80}n[uú]mero de whatsapp e de voz",
                  "whatsapp/: falta dizer que o teste já vem com número de WhatsApp e de voz")
+        # O site inteiro (texto, FAQ e JSON-LD): nenhuma página diz que o WhatsApp fica fora do teste, e o fecho
+        # "Teste grátis por 14 dias, sem cartão" das páginas de WhatsApp diz que o teste já vem com o número.
+        velho = re.compile(r"entra(m)? depois da assinatura|whatsapp[^.]{0,60}(fora do teste|n[aã]o (entra|entram|inclui|incluem|vale|valem))", re.I)
+        fechos = 0
+        for f in SITE.rglob("*.html"):
+            src = f.read_text(encoding="utf-8")
+            self.assertIsNone(velho.search(src), "%s: ainda diz que o WhatsApp fica fora do teste" % f.relative_to(SITE))
+            if f.parent.name not in WA_PAGES:
+                continue
+            for frase in re.findall(r"Teste grátis por 14 dias, sem cartão[^<]*", src):
+                fechos += 1
+                self.assertRegex(frase, r"n[uú]mero de WhatsApp e de voz", "%s: fecho sem o WhatsApp do teste" % f.relative_to(SITE))
+        self.assertEqual(fechos, len(WA_PAGES), "um fecho de teste grátis por página de WhatsApp")
 
     # 3
     def test_c03_sem_taxa_de_canal(self):
