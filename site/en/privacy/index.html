@@ -48,8 +48,8 @@
   <span class="eyebrow">Legal</span>
   <h1>Privacy Policy</h1>
   <p class="legal-meta">
-    <span><strong>Version:</strong> 2026-11-29</span>
-    <span><strong>Effective from:</strong> November 29, 2026</span>
+    <span><strong>Version:</strong> 2026-12-09</span>
+    <span><strong>Effective from:</strong> December 9, 2026</span>
   </p>
   <p class="legal-intro">
     This Policy explains how <strong>Lab019</strong> processes your personal data when you use
@@ -85,6 +85,7 @@
       <li><a href="#cookies">Cookies</a></li>
       <li><a href="#children">Children</a></li>
       <li><a href="#changes">Changes to this Policy</a></li>
+      <li><a href="#mcp-connector">Connector for AI assistants (MCP)</a></li>
       <li><a href="#contact">Contact and DPO</a></li>
     </ol>
   </nav>
@@ -101,7 +102,7 @@
       <p>
         The "controller" is the party that decides how and why your data is processed. To
         exercise rights or ask privacy questions, contact our Data Protection Officer via the
-        channel in <a href="#contact">section 13</a>.
+        channel in <a href="#contact">section 14</a>.
       </p>
     </section>
 
@@ -401,8 +402,53 @@
       </p>
     </section>
 
+    <section id="mcp-connector">
+      <h2><span class="num">13.</span>Connector for AI assistants (MCP)</h2>
+      <p>
+        You can connect a third-party AI assistant (for example Anthropic's Claude or OpenAI's
+        ChatGPT) to your Lab019 account through the MCP protocol at <code>mcp.lab019.ai</code>.
+        The assistant acts on your behalf, with your role in the organization, across the areas of
+        the account that Lab019 exposes this way: agents, campaigns, channels, voice, customer
+        service, knowledge, data, content, routines, and account and team. Platform
+        administration, anything that exists only inside a Lab019 conversation, and anything that
+        asks for or returns secrets or keys are not exposed.
+      </p>
+      <p>
+        Everything a tool returns to the assistant (contact lists, names and phone numbers,
+        conversations, campaign results, configuration, usage, member names) is read by the
+        <strong>AI model of the assistant you connected</strong>. You contract that model with the
+        assistant's provider, which operates it under its own terms and privacy policy, usually
+        <strong>outside Brazil</strong> (for example in the United States). Lab019 does not control
+        that processing and does not access the memory, history or files you keep in your
+        assistant. You are responsible for having a legal basis to process this data this way,
+        including the international transfer that happens in your assistant (LGPD arts. 7 and 33).
+      </p>
+      <p>
+        Lab019 shows the assistant only what your role allows. <strong>Irreversible
+        actions</strong> (cancel the account, terminate a child organization, remove a member,
+        delete a secret or a person's data) <strong>never run through the assistant</strong>: it
+        tells you, and you confirm in the Lab019 app. Actions that spend money or change something
+        important (dispatches, subscription, going live, deleting a template) show a preview and run
+        only after a person confirms with a one-time code valid for 10 minutes. Lab019 logs changes
+        and calls (who, which tool, when) for audit and billing, rate-limits calls per
+        organization, does no tracking or profiling beyond that, does not use call content to train
+        models, and lets you revoke the connection at any time; an organization administrator can
+        switch MCP access off. No assistant receives card numbers or Meta verification codes. In
+        ChatGPT the connector does not purchase anything and does not handle subscriptions or
+        credits: you do that in Lab019.
+      </p>
+      <p>
+        Categories of data: contact and customer data (name, phone, email, conversations),
+        campaign results, agent configuration, usage and balance, member list. Purpose: carrying
+        out what you asked the assistant to do. Recipient: the provider of the assistant you
+        chose. Controls: revoke the connection, limit the role, switch MCP access off. Legal basis:
+        performance of a contract (LGPD art. 7, V). Retention of call logs follows
+        <a href="#retention">section 7</a>.
+      </p>
+    </section>
+
     <section id="contact">
-      <h2><span class="num">13.</span>Contact and DPO</h2>
+      <h2><span class="num">14.</span>Contact and DPO</h2>
       <p>For privacy questions or to exercise your rights, contact our Data Protection Officer (DPO):</p>
       <ul>
         <li><strong>Email:</strong> <a href="mailto:privacidade@lab019.ai">privacidade@lab019.ai</a></li>
