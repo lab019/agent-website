@@ -100,6 +100,10 @@
           link_url: href,
           link_text: (a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80),
         }
+      } else if (a.hostname === 'agente-rapido.lab019.chat') {
+        // Demonstração com o site da empresa (app à parte). Evento próprio, fora do
+        // cta_click, para não contar como Lead no Meta nem como clique de cadastro.
+        evt = { event: 'demo_click', link_url: href }
       } else if (/^mailto:contato@/i.test(href)) {
         // Contato por e-mail → lead leve (o e-mail jurídico privacidade@ não conta).
         evt = { event: 'email_click', link_url: href }

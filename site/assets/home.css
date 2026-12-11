@@ -68,6 +68,10 @@ button { font-family:inherit; }
 h1 { margin:0; font-size:clamp(32px, 4.2vw, 54px); line-height:1.06; letter-spacing:-.035em; font-weight:800; text-wrap:balance; }
 .hl { color:var(--brand); }
 .hero-sub { margin:18px auto 0; max-width:640px; font-size:clamp(16px, 1.5vw, 18.5px); color:var(--ink-2); text-wrap:pretty; }
+.hero-demo { margin:10px auto 0; }
+.hero-demo a { display:inline-flex; align-items:center; gap:4px; font-weight:650; font-size:15px; color:var(--brand-ink); text-decoration:none; }
+.hero-demo a:hover { text-decoration:underline; }
+.hero-demo svg { width:15px; height:15px; }
 
 .send-btn { width:42px; height:42px; border-radius:50%; border:0; background:var(--brand); color:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:background var(--t-fast) ease, transform var(--t-fast) ease, opacity var(--t-fast) ease; }
 .send-btn:hover { background:var(--brand-strong); transform:translateY(-1px); }
