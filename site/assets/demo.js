@@ -28,9 +28,16 @@
 
     // Se começar a tocar por qualquer outro caminho, some com a capa
     // e garante os controles nativos.
+    var counted = false;
     video.addEventListener("play", function () {
       demo.classList.add("is-playing");
       video.setAttribute("controls", "");
+      // Conta o primeiro play no GTM (evento video_play), para medir quem assiste.
+      if (!counted && demo.dataset.video) {
+        counted = true;
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: "video_play", video_name: demo.dataset.video });
+      }
     });
 
     // Só agora, com o botão já funcional: esconde os controles nativos

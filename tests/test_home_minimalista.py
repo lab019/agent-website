@@ -76,6 +76,7 @@ class Minimalista(unittest.TestCase):
     def test_c3_only_features_plans_and_closing_below_the_fold(self):
         main = HOME[HOME.index("</section>") + len("</section>"):HOME.index("</main>")]
         self.assertEqual(re.findall(r"<section[^>]*>", main), [
+            '<section class="block soft" id="video">',
             '<section class="block" id="recursos">',
             '<section class="block soft" id="preco">',
             '<section class="block">',
