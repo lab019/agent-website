@@ -41,8 +41,8 @@ test('as 5 frases de antes, no ritmo de 3,2 s, e a home as entrega ao widget pel
   const attrs = c.composerAttributes()
   assert.deepEqual(JSON.parse(attrs['data-placeholders']), c.PLACEHOLDERS)
   assert.deepEqual(
-    { ms: attrs['data-placeholder-ms'], idle: attrs['data-placeholder-idle'], grow: attrs['data-composer-grow'], voice: attrs['data-composer-voice'] },
-    { ms: '3200', idle: 'true', grow: '160', voice: 'true' },
+    { ms: attrs['data-placeholder-ms'], idle: attrs['data-placeholder-idle'], grow: attrs['data-composer-grow'], voice: attrs['data-composer-voice'], look: attrs['data-composer-look'], tag: attrs['data-composer-tag'] },
+    { ms: '3200', idle: 'true', grow: '160', voice: 'true', look: 'hero', tag: 'Agente Lab019 · texto ou voz' },
   )
 })
 

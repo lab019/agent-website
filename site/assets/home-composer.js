@@ -24,6 +24,9 @@ export function composerAttributes() {
     'data-composer-grow': String(GROW_MAX_PX),
     // the mic ("Falar") in the widget's starting composer; it only shows when the site's key has the voice channel on
     'data-composer-voice': 'true',
+    // the landing page's large composer look and its status line (the look of the home's own chat before 7b98e47)
+    'data-composer-look': 'hero',
+    'data-composer-tag': 'Agente Lab019 · texto ou voz',
   }
 }
 
