@@ -11,6 +11,7 @@
  * Sem a chave (desenvolvimento local, variável não definida) a página continua de pé: aparece o caminho alternativo.
  */
 import { mountSiteLines } from './site-lines.js'
+import { composerAttributes, wireMiniField } from './home-composer.js'
 
 export const EMBED_URL = 'https://app.lab019.ai/widget/v1/embed.js'
 export const AREA_ID = 'conversa-lab019'
@@ -33,6 +34,8 @@ export function buildLoader(doc, key, src = EMBED_URL) {
   script.setAttribute('data-widget-key', key)
   script.setAttribute('data-layout', 'inline')
   script.setAttribute('data-target', `#${AREA_ID}`)
+  // the home's composer rules (rotating phrases, growing field, voice); a widget that doesn't know them ignores them
+  for (const [name, value] of Object.entries(composerAttributes())) script.setAttribute(name, value)
   return script
 }
 
@@ -104,5 +107,6 @@ export function wireAsks(doc = document, ask = (text) => askAgent(text)) {
 if (typeof document !== 'undefined' && document.getElementById(AREA_ID)) {
   mountChat()
   wireAsks()
+  wireMiniField(document.getElementById('mini'), document.getElementById('mini-q'))
   mountSiteLines(document)
 }
