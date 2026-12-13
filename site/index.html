@@ -71,6 +71,7 @@
         <path transform="translate(24.728 0) scale(0.026 -0.026)" d="M321 135Q374 135 396.0 182.0Q418 229 418 335Q396 304 358.0 287.0Q320 270 273 270Q209 270 159.0 296.5Q109 323 80.5 375.5Q52 428 52 503Q52 577 82.5 632.0Q113 687 169.5 717.0Q226 747 303 747Q451 747 510.0 655.0Q569 563 569 384Q569 254 545.5 169.5Q522 85 466.5 41.0Q411 -3 315 -3Q239 -3 185.5 27.0Q132 57 103.5 106.0Q75 155 71 214H229Q244 135 321 135ZM404 500Q404 548 378.0 574.0Q352 600 308 600Q264 600 238.5 573.5Q213 547 213 501Q213 458 238.5 431.5Q264 405 312 405Q354 405 379.0 430.5Q404 456 404 500Z"/>
       </g>
     </symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
@@ -255,7 +256,8 @@
       <h2>Traga um processo real.</h2>
       <p>Descreva o que você quer automatizar. O agente responde agora; a equipe da Lab019 continua a conversa quando você quiser.</p>
       <form class="mini-composer" id="mini" data-clarity-mask="True">
-        <input id="mini-q" placeholder="Ex.: cobrar boletos vencidos e avisar quem pagou" aria-label="Descreva seu processo">
+        <textarea id="mini-q" rows="1" placeholder="Pergunte qualquer coisa…" aria-label="Descreva seu processo"></textarea>
+        <button class="mic-btn" type="button" id="mini-mic" aria-label="Falar com o agente por voz" title="Falar por voz" hidden><svg><use href="#i-mic"/></svg></button>
         <button class="send-btn" aria-label="Enviar"><svg><use href="#i-up"/></svg></button>
       </form>
       <div class="row-btns"><a class="btn btn-primary" href="https://app.lab019.ai" data-signup>Testar grátis</a><button class="btn btn-ghost" type="button" data-ask="Quero implantar a Lab019 na minha operação.">Conversar com a Lab019</button></div>

@@ -11,10 +11,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const dir = mkdtempSync(join(tmpdir(), 'lab019-home-'))
 writeFileSync(join(dir, 'package.json'), '{"type":"module"}')
-for (const name of ['home.js', 'site-lines.js', 'qr.js']) {
+for (const name of ['home.js', 'home-composer.js', 'site-lines.js', 'qr.js']) {
   copyFileSync(fileURLToPath(new URL(`../../site/assets/${name}`, import.meta.url)), join(dir, name))
 }
 const home = await import(pathToFileURL(join(dir, 'home.js')).href)
+const { PLACEHOLDERS } = await import(pathToFileURL(join(dir, 'home-composer.js')).href)
 
 const KEY = 'wgt_abc.DEF-123_x'
 
@@ -54,6 +55,14 @@ test('a chave do site decide: com ela o widget carrega inline na área da home; 
     'data-widget-key': KEY,
     'data-layout': 'inline',
     'data-target': '#conversa-lab019',
+    // the home's composer rules (LIC-3995), as the widget's optional attributes
+    'data-placeholders': JSON.stringify(PLACEHOLDERS),
+    'data-placeholder-ms': '3200',
+    'data-placeholder-idle': 'true',
+    'data-composer-grow': '160',
+    'data-composer-voice': 'true',
+    'data-composer-look': 'hero',
+    'data-composer-tag': 'Agente Lab019 · texto ou voz',
   })
   assert.equal(doc.fallback.hidden, true)
 
