@@ -11,7 +11,7 @@
  * Sem a chave (desenvolvimento local, variável não definida) a página continua de pé: aparece o caminho alternativo.
  */
 import { mountSiteLines } from './site-lines.js'
-import { composerAttributes, wireMiniField } from './home-composer.js'
+import { composerAttributes, wireMiniField, wireMiniMic } from './home-composer.js'
 
 export const EMBED_URL = 'https://app.lab019.ai/widget/v1/embed.js'
 export const AREA_ID = 'conversa-lab019'
@@ -108,5 +108,6 @@ if (typeof document !== 'undefined' && document.getElementById(AREA_ID)) {
   mountChat()
   wireAsks()
   wireMiniField(document.getElementById('mini'), document.getElementById('mini-q'))
+  wireMiniMic(document.getElementById('mini-mic'), () => whenWidget())
   mountSiteLines(document)
 }

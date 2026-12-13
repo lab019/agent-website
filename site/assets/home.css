@@ -178,6 +178,10 @@ h2 { margin:10px 0 0; font-size:clamp(28px, 3.4vw, 42px); line-height:1.12; lett
 .mini-composer { margin:28px auto 0; max-width:620px; display:flex; align-items:center; gap:8px; background:#fff; border-radius:28px; padding:6px 6px 6px 20px; box-shadow:0 18px 40px rgba(0,0,0,.25); }
 .mini-composer input, .mini-composer textarea { flex:1; min-width:0; border:0; outline:0; font:inherit; font-size:16px; color:var(--ink); background:transparent; }
 .mini-composer textarea { resize:none; line-height:1.4; padding:8px 0; max-height:160px; text-align:left; }
+.mini-composer .mic-btn { flex:none; width:42px; height:42px; border-radius:50%; border:1px solid var(--border-strong); background:#fff; color:var(--ink-2); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+.mini-composer .mic-btn[hidden] { display:none; }
+.mini-composer .mic-btn:hover { background:var(--bg-soft); }
+.mini-composer .mic-btn svg { width:19px; height:19px; }
 .mini-composer input::placeholder, .mini-composer textarea::placeholder { color:var(--ink-3); }
 .cta-band .row-btns { margin-top:22px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
 .cta-band .btn-ghost { background:transparent; color:#fff; border-color:rgba(255,255,255,.35); }
@@ -232,7 +236,8 @@ h2 { margin:10px 0 0; font-size:clamp(28px, 3.4vw, 42px); line-height:1.12; lett
   .big .viz { height:224px; }
   .cta-band { padding:40px 20px; border-radius:16px; }
   .mini-composer { padding-left:16px; }
-  .mini-composer textarea { min-height:calc(2.8em + 16px); } /* two lines at rest: the longest phrase wraps on the phone */
+  .mini-composer { gap:6px; }
+  .mini-composer textarea { min-height:76px; } /* three 14px lines at rest: with the mic the longest phrase wraps in three on the phone */
   .mini-composer textarea::placeholder { font-size:14px; } /* the field stays 16px (no zoom on focus); only the example shrinks to fit two lines */
   .footer-cols { grid-template-columns:1fr 1fr; }
 }

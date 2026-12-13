@@ -41,8 +41,8 @@ test('as 5 frases de antes, no ritmo de 3,2 s, e a home as entrega ao widget pel
   const attrs = c.composerAttributes()
   assert.deepEqual(JSON.parse(attrs['data-placeholders']), c.PLACEHOLDERS)
   assert.deepEqual(
-    { ms: attrs['data-placeholder-ms'], idle: attrs['data-placeholder-idle'], grow: attrs['data-composer-grow'], channels: attrs['data-channels'] },
-    { ms: '3200', idle: 'true', grow: '160', channels: 'text,voice' },
+    { ms: attrs['data-placeholder-ms'], idle: attrs['data-placeholder-idle'], grow: attrs['data-composer-grow'], voice: attrs['data-composer-voice'] },
+    { ms: '3200', idle: 'true', grow: '160', voice: 'true' },
   )
 })
 
@@ -123,4 +123,22 @@ test('Enter envia o campo do fim da página, Shift+Enter quebra a linha; ao envi
   stop()
   assert.equal(timers.jobs.size, 0)
   assert.doesNotThrow(() => c.wireMiniField(null, null))
+})
+
+test('o microfone do campo do fim da página só aparece com o widget no ar e a voz ligada na chave; o clique inicia a chamada', async () => {
+  const button = () => ({ hidden: true, listeners: {}, addEventListener(t, fn) { this.listeners[t] = fn } })
+
+  const withVoice = button()
+  let started = 0
+  assert.equal(await c.wireMiniMic(withVoice, async () => ({ voiceAvailable: true, startVoice: () => started++ })), true)
+  assert.equal(withVoice.hidden, false)
+  withVoice.listeners.click()
+  assert.equal(started, 1)
+
+  for (const widget of [null, { voiceAvailable: false, startVoice() {} }, { voiceAvailable: true }]) {
+    const hidden = button()
+    assert.equal(await c.wireMiniMic(hidden, async () => widget), false)
+    assert.equal(hidden.hidden, true)
+  }
+  assert.equal(await c.wireMiniMic(null, async () => ({})), false)
 })

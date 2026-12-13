@@ -22,7 +22,8 @@ export function composerAttributes() {
     'data-placeholder-ms': String(ROTATE_MS),
     'data-placeholder-idle': 'true',
     'data-composer-grow': String(GROW_MAX_PX),
-    'data-channels': 'text,voice',
+    // the mic ("Falar") in the widget's starting composer; it only shows when the site's key has the voice channel on
+    'data-composer-voice': 'true',
   }
 }
 
@@ -64,4 +65,19 @@ export function wireMiniField(form, field, deps = {}) {
   })
   form.addEventListener('submit', () => growField(field))
   return stop
+}
+
+/**
+ * The mic of the closing field: it starts the widget's voice call (consent first). It stays hidden until the widget is
+ * there AND its key has the voice channel on, so a visitor never sees a mic that would fail.
+ */
+export async function wireMiniMic(button, wait) {
+  if (!button) return false
+  const widget = await wait()
+  if (!widget || !widget.voiceAvailable || typeof widget.startVoice !== 'function') return false
+  button.hidden = false
+  button.addEventListener('click', () => {
+    widget.startVoice()
+  })
+  return true
 }

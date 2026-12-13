@@ -60,7 +60,7 @@ test('a chave do site decide: com ela o widget carrega inline na área da home; 
     'data-placeholder-ms': '3200',
     'data-placeholder-idle': 'true',
     'data-composer-grow': '160',
-    'data-channels': 'text,voice',
+    'data-composer-voice': 'true',
   })
   assert.equal(doc.fallback.hidden, true)
 
