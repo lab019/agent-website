@@ -192,6 +192,17 @@ h2 { margin:10px 0 0; font-size:clamp(28px, 3.4vw, 42px); line-height:1.12; lett
 .legal { margin-top:36px; padding-top:20px; border-top:1px solid var(--border); font-size:12.5px; color:var(--ink-3); }
 
 /* ---------- Responsivo ---------- */
+/* Vídeo institucional (mesmo componente .demo das páginas internas; o demo.js põe o play e devolve os controles) */
+.demo { max-width:900px; margin:0 auto; }
+.demo-frame { position:relative; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; background:var(--bg-sunken); box-shadow:var(--shadow-lg); aspect-ratio:16 / 9; }
+.demo-frame > video { width:100%; height:100%; display:block; object-fit:cover; background:var(--bg-sunken); }
+.demo-play { position:absolute; inset:0; margin:0; display:flex; align-items:center; justify-content:center; border:0; padding:0; cursor:pointer; font-family:inherit; background:linear-gradient(180deg, rgba(15,23,32,.04), rgba(15,23,32,.30)); transition:background .2s ease; }
+.demo-play:hover { background:linear-gradient(180deg, rgba(15,23,32,.10), rgba(15,23,32,.42)); }
+.demo-play .pico { width:74px; height:74px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; padding-left:5px; line-height:1; box-shadow:0 10px 28px rgba(0,0,0,.30); transition:transform .2s ease; }
+.demo-play:hover .pico { transform:scale(1.06); }
+.demo-play .plabel { position:absolute; left:18px; right:18px; bottom:16px; text-align:left; font-size:13.5px; font-weight:600; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.55); }
+.demo:not(.demo-enhanced) .demo-play, .demo.is-playing .demo-play { display:none; }
+
 @media (max-width: 980px) {
   .big3 { grid-template-columns:1fr; max-width:560px; margin:0 auto; }
   .prices { grid-template-columns:1fr; }
@@ -213,6 +224,8 @@ h2 { margin:10px 0 0; font-size:clamp(28px, 3.4vw, 42px); line-height:1.12; lett
   .try-ways { grid-auto-flow:row; }
   .try-way { padding:12px 14px; }
   .try-way + .try-way { border-left:0; border-top:1px solid var(--border); }
+  .demo-play .pico { width:60px; height:60px; font-size:22px; }
+  .demo-play .plabel { font-size:12.5px; bottom:12px; }
   .try-go { display:block; }
   section.block { padding:64px 0; }
   .big .viz { height:224px; }

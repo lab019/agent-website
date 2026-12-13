@@ -297,8 +297,9 @@ class C4Videos(unittest.TestCase):
                 thumb = "https://lab019.ai/assets/videos/" + poster
                 self.assertEqual(v.get("thumbnailUrl"), thumb)
                 self.assertTrue(asset_exists(thumb))
-                page_poster = Page(src).posters[0]
-                self.assertEqual(page_poster.lstrip("/").split("?")[0], "assets/videos/" + poster)
+                # a página pode ter outros vídeos (o institucional fica logo depois do topo)
+                page_posters = [p.lstrip("/").split("?")[0] for p in Page(src).posters]
+                self.assertIn("assets/videos/" + poster, page_posters)
                 self.assertRegex(v.get("uploadDate", ""), r"^\d{4}-\d{2}-\d{2}$")
                 content = "https://lab019.ai/assets/videos/" + mp4
                 self.assertEqual(v.get("contentUrl"), content)
