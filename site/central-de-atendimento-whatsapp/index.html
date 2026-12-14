@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Central de atendimento no WhatsApp com IA — Lab019</title>
+<meta name="description" content="Uma central de atendimento no WhatsApp e no telefone: a IA atende primeiro e a sua equipe assume na mesma fila, com o histórico da conversa." />
+<meta name="theme-color" content="#1971c2" />
+<link rel="canonical" href="https://lab019.ai/central-de-atendimento-whatsapp/" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Central de atendimento no WhatsApp com IA — Lab019" />
+<meta property="og:description" content="Uma central de atendimento no WhatsApp e no telefone: a IA atende primeiro e a sua equipe assume na mesma fila, com o histórico da conversa." />
+<meta property="og:url" content="https://lab019.ai/central-de-atendimento-whatsapp/" />
+<meta property="og:image" content="https://lab019.ai/assets/og-image.png?v=5" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Central de atendimento no WhatsApp com IA — Lab019" />
+<meta name="twitter:description" content="Uma central de atendimento no WhatsApp e no telefone: a IA atende primeiro e a sua equipe assume na mesma fila, com o histórico da conversa." />
+<meta name="twitter:image" content="https://lab019.ai/assets/og-image.png?v=5" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script>document.documentElement.classList.add("js");</script>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2" />
+<link rel="stylesheet" href="/assets/styles.css" />
+<link rel="stylesheet" href="/assets/appshot.css" />
+<script src="/assets/analytics.js" defer></script>
+<script src="/assets/signup-link.js" defer></script>
+<script src="/assets/live-pricing.js" data-plan-endpoint="{{plan_endpoint|}}" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Vários atendentes podem usar o mesmo número?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Podem. As conversas ficam numa fila compartilhada e o primeiro a pegar assume, sem risco de dois atenderem o mesmo cliente."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Consigo assumir uma conversa sem o Agente pedir?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sim. Você acompanha as conversas ao vivo e pode assumir qualquer uma a qualquer momento, no texto ou na ligação."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Recebo um alerta quando entra alguém na fila?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Hoje o acompanhamento é pela tela, com a fila e as conversas ao vivo. Notificações automáticas por e-mail e push estão no nosso roteiro."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Quanto custa?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "O plano Padrão custa {{plan_price|um valor fixo}} por mês, e a mensalidade inteira vira créditos de uso. Mensagens e minutos de voz são cobrados por uso, de forma transparente."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<!-- ===================== NAV ===================== -->
+<!-- ===================== NAV ===================== -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/" aria-label="Lab019">
+      <span class="dot" aria-hidden="true">019</span> Lab019
+    </a>
+    <nav class="nav-links">
+      <a href="/#recursos">Plataforma</a>
+      <a href="/automacoes/">Automações</a>
+      <a href="/seguranca/">Segurança</a>
+      <a href="/#preco">Preço</a>
+      <a href="https://docs.lab019.ai/">Docs</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="https://app.lab019.ai/login">Entrar</a>
+      <a class="btn btn-primary" href="https://app.lab019.ai" data-signup data-theme="support">Testar grátis</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ===================== HERO ===================== -->
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="inner">
+        <a class="back-link" href="/">← Voltar para a home</a>
+        <div style="height:14px"></div>
+        <span class="eyebrow">Caso de uso · Central de atendimento</span>
+        <h1>Central de atendimento <span class="hl">no WhatsApp e no telefone</span>.</h1>
+        <p class="lead">O Agente atende primeiro, a qualquer hora. Quando o caso pede uma pessoa, a conversa entra numa fila compartilhada e alguém da sua equipe assume com o histórico.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="https://app.lab019.ai" data-signup data-theme="support">Testar grátis por 14 dias</a>
+          <a class="btn btn-ghost btn-lg" href="/handoff/">Ver a mesa de atendimento</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">O problema</span>
+        <h2>Atendimento no celular não cresce com a empresa</h2>
+      </div>
+      <p class="cmp-text reveal">Quando o atendimento depende de um celular, as conversas se perdem entre pessoas, ninguém sabe quem respondeu e o cliente que chega fora do horário fica sem resposta. Contratar mais gente resolve o volume, mas não resolve a madrugada nem a pergunta repetida.</p>
+    </div>
+  </section>
+
+  <section class="section section-sm" style="background:var(--bg-soft);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Como a central funciona</span>
+        <h2>IA no volume, equipe nos casos que importam</h2>
+      </div>
+      <div class="features">
+        <div class="feature reveal">
+          <div class="ico">🤖</div>
+          <h3>O Agente atende primeiro</h3>
+          <p>Responde dúvidas, informa horário, registra pedidos e agenda, no WhatsApp, no telefone e no chat do site, a qualquer hora.</p>
+          <a class="more" href="/whatsapp/">Conhecer o WhatsApp →</a>
+        </div>
+        <div class="feature reveal">
+          <div class="ico o">🧑‍💼</div>
+          <h3>A equipe na mesma fila</h3>
+          <p>Vários atendentes trabalham juntos sem atender o mesmo cliente em dobro. Cada transferência fica registrada: quem pegou, quando e como terminou.</p>
+          <a class="more" href="/handoff/">Ver atendimento humano →</a>
+        </div>
+        <div class="feature reveal">
+          <div class="ico b">📞</div>
+          <h3>Voz junto com o texto</h3>
+          <p>O Agente também atende ligações com voz natural, e um atendente pode entrar na ligação ao vivo, sem religar para o cliente.</p>
+          <a class="more" href="/voz/">Conhecer a voz →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Passo a passo</span>
+        <h2>Da primeira mensagem à resolução</h2>
+      </div>
+      <div class="automations-process reveal">
+        <h3>Como montar a sua central</h3>
+        <ol>
+          <li><span>1</span><div><strong>Conecte os canais</strong><p>Conecte o seu número pela API oficial da Meta e, se quiser, um número de telefone e o chat do site.</p></div></li>
+          <li><span>2</span><div><strong>Ensine o seu negócio</strong><p>Informe o site e os documentos que o Agente deve usar e diga o que ele pode resolver sozinho.</p></div></li>
+          <li><span>3</span><div><strong>Convide a equipe</strong><p>Cada pessoa entra com o próprio acesso e vê a fila e as conversas ao vivo.</p></div></li>
+          <li><span>4</span><div><strong>Acompanhe e ajuste</strong><p>Assuma qualquer conversa na hora, devolva ao Agente com uma nota e ajuste as instruções com o que aprender.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-sm" style="background:var(--bg-soft);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Perguntas frequentes</span>
+        <h2>Dúvidas sobre a central de atendimento</h2>
+      </div>
+      <div class="faq reveal">
+        <details>
+          <summary>Vários atendentes podem usar o mesmo número?</summary>
+          <p>Podem. As conversas ficam numa fila compartilhada e o primeiro a pegar assume, sem risco de dois atenderem o mesmo cliente.</p>
+        </details>
+        <details>
+          <summary>Consigo assumir uma conversa sem o Agente pedir?</summary>
+          <p>Sim. Você acompanha as conversas ao vivo e pode assumir qualquer uma a qualquer momento, no texto ou na ligação.</p>
+        </details>
+        <details>
+          <summary>Recebo um alerta quando entra alguém na fila?</summary>
+          <p>Hoje o acompanhamento é pela tela, com a fila e as conversas ao vivo. Notificações automáticas por e-mail e push estão no nosso roteiro.</p>
+        </details>
+        <details>
+          <summary>Quanto custa?</summary>
+          <p>O plano Padrão custa {{plan_price|um valor fixo}} por mês, e a mensalidade inteira vira créditos de uso. Mensagens e minutos de voz são cobrados por uso, de forma transparente.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <h2>Monte a sua central de atendimento hoje.</h2>
+        <p>Teste grátis por 14 dias, sem cartão, já com um número de WhatsApp e de voz para testar o seu agente.</p>
+        <a class="btn btn-primary btn-lg" href="https://app.lab019.ai" data-signup data-theme="support">Quero começar</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="brand"><span class="dot" aria-hidden="true">019</span> Lab019</div>
+        <p>Agentes de IA para atendimento e operação, com controles para evoluir cada processo. Nascido em Campinas, feito para o Brasil.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Produto</h4>
+          <a href="/#recursos">Plataforma</a>
+          <a href="/automacoes/">Automações</a>
+          <a href="/seguranca/">Segurança</a>
+          <a href="/#canais">Canais</a>
+          <a href="/preco/">Preço e créditos</a>
+        </div>
+        <div class="footer-col">
+          <h4>Páginas</h4>
+          <a href="/modelos/">Modelos</a>
+          <a href="/whatsapp/">WhatsApp</a>
+          <a href="/voz/">Voz e telefone</a>
+          <a href="/especialistas/">Especialistas</a>
+          <a href="/integracoes/">Integrações</a>
+          <a href="/handoff/">Atendimento humano</a>
+          <a href="/central-de-atendimento-whatsapp/">Central de atendimento</a>
+          <a href="/api-oficial-whatsapp/">API oficial do WhatsApp</a>
+          <a href="/meta-business-agent/">Meta Business Agent ou Lab019</a>
+          <a href="/agente-rapido/">Crie um agente grátis</a>
+          <a href="https://docs.lab019.ai/">Documentação</a>
+        </div>
+        <div class="footer-col">
+          <h4>Empresa</h4>
+          <a href="mailto:contato@lab019.ai">contato@lab019.ai</a>
+          <a href="https://lab019.com">lab019.com</a>
+          <a href="https://lab019.ai">lab019.ai</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="/termos/">Termos de Uso</a>
+          <a href="/privacidade/">Política de Privacidade</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-legal">
+      Lab019 é nome fantasia de <strong>INDRA CONSULTORIA EMPRESARIAL LTDA</strong> ·
+      CNPJ 04.022.591/0001-59 · Campinas, SP · Contato:
+      <a href="mailto:contato@lab019.ai">contato@lab019.ai</a>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Lab019 · Feito com 💚 em Campinas, SP</span>
+      <span>Automação com controle, do primeiro teste à operação.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var els = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window)) {
+      els.forEach(function (el) { el.classList.add("in"); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+</script>
+</body>
+</html>
