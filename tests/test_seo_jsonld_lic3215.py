@@ -34,7 +34,8 @@ ALLOWED_SAMEAS = {"https://github.com/lab019"}
 HOME = SITE / "index.html"
 PRICING = SITE / "preco" / "index.html"
 FAQ_PAGES = ["automacoes", "especialistas", "handoff", "integracoes", "modelos", "preco", "voz", "whatsapp",
-             "cobranca-whatsapp", "agendamento-confirmacao", "reativacao-de-clientes", "atendimento-whatsapp"]
+             "cobranca-whatsapp", "agendamento-confirmacao", "reativacao-de-clientes", "atendimento-whatsapp",
+             "meta-business-agent", "central-de-atendimento-whatsapp", "api-oficial-whatsapp", "agente-rapido"]
 NO_FAQ_PAGES = ["seguranca", "privacidade", "termos", "en/privacy", "en/terms"]
 LEGAL = ["privacidade", "termos", "en/privacy", "en/terms"]
 VIDEOS = {

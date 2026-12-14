@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>API oficial do WhatsApp ou API não oficial? — Lab019</title>
+<meta name="description" content="Diferenças entre a API oficial da Meta e as APIs não oficiais baseadas no WhatsApp Web: risco de bloqueio, modelos, custo e o que muda no atendimento." />
+<meta name="theme-color" content="#1971c2" />
+<link rel="canonical" href="https://lab019.ai/api-oficial-whatsapp/" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="API oficial do WhatsApp ou API não oficial? — Lab019" />
+<meta property="og:description" content="Diferenças entre a API oficial da Meta e as APIs não oficiais baseadas no WhatsApp Web: risco de bloqueio, modelos, custo e o que muda no atendimento." />
+<meta property="og:url" content="https://lab019.ai/api-oficial-whatsapp/" />
+<meta property="og:image" content="https://lab019.ai/assets/og-image.png?v=5" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="API oficial do WhatsApp ou API não oficial? — Lab019" />
+<meta name="twitter:description" content="Diferenças entre a API oficial da Meta e as APIs não oficiais baseadas no WhatsApp Web: risco de bloqueio, modelos, custo e o que muda no atendimento." />
+<meta name="twitter:image" content="https://lab019.ai/assets/og-image.png?v=5" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script>document.documentElement.classList.add("js");</script>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2" />
+<link rel="stylesheet" href="/assets/styles.css" />
+<link rel="stylesheet" href="/assets/appshot.css" />
+<script src="/assets/analytics.js" defer></script>
+<script src="/assets/signup-link.js" defer></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "A API oficial é só para empresas grandes?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Não. Hoje qualquer empresa pode conectar um número pela API oficial da Meta. No Lab019, você conecta numa janela da própria Meta, sem servidor nem programação."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Posso usar o número que já tenho?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Pode. Um número novo conecta direto. Por enquanto, um número que já está em uso no aplicativo do WhatsApp precisa deixar o aplicativo antes da conexão oficial."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Por que a Meta cobra por mensagem na API oficial?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A Meta cobra pelo envio de modelos e por algumas mensagens, conforme a categoria. No Lab019, esse custo sai dos seus créditos, de forma transparente, junto com o uso do Agente."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Mensagens em massa pela API oficial são permitidas?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sim, para quem autorizou receber as suas mensagens e com modelos aprovados pela Meta. As respostas dos clientes caem direto no Agente."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<!-- ===================== NAV ===================== -->
+<!-- ===================== NAV ===================== -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/" aria-label="Lab019">
+      <span class="dot" aria-hidden="true">019</span> Lab019
+    </a>
+    <nav class="nav-links">
+      <a href="/#recursos">Plataforma</a>
+      <a href="/automacoes/">Automações</a>
+      <a href="/seguranca/">Segurança</a>
+      <a href="/#preco">Preço</a>
+      <a href="https://docs.lab019.ai/">Docs</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="https://app.lab019.ai/login">Entrar</a>
+      <a class="btn btn-primary" href="https://app.lab019.ai" data-signup data-theme="support">Testar grátis</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ===================== HERO ===================== -->
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="inner">
+        <a class="back-link" href="/">← Voltar para a home</a>
+        <div style="height:14px"></div>
+        <span class="eyebrow">Guia · API do WhatsApp</span>
+        <h1>API oficial do WhatsApp ou <span class="hl">API não oficial</span>?</h1>
+        <p class="lead">Existem dois caminhos para automatizar o WhatsApp de uma empresa: a API oficial da Meta e as APIs não oficiais, que conectam o número pelo protocolo do WhatsApp Web. Explicamos a diferença para você escolher com clareza.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="https://app.lab019.ai" data-signup data-theme="support">Testar grátis por 14 dias</a>
+          <a class="btn btn-ghost btn-lg" href="/whatsapp/">Ver o WhatsApp no Lab019</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-sm" style="background:var(--bg-soft);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Comparação</span>
+        <h2>O que muda entre os dois caminhos</h2>
+      </div>
+      <div class="cap-table-wrap reveal">
+        <table class="cap-table cmp-table">
+          <thead>
+            <tr><th></th><th>API oficial da Meta</th><th>API não oficial (WhatsApp Web)</th></tr>
+          </thead>
+          <tbody>
+              <tr><th>Quem garante o canal</th><td>A própria Meta</td><td>O fornecedor da ferramenta</td></tr>
+              <tr><th>Risco de bloqueio do número</th><td>Baixo, se você segue as regras da Meta</td><td>Maior: a Meta não reconhece esse uso</td></tr>
+              <tr><th>Número já em uso no celular</th><td>Precisa sair do app antes da conexão</td><td>Conecta o número como está</td></tr>
+              <tr><th>Falar primeiro com o cliente</th><td>Com modelos aprovados pela Meta</td><td>Texto livre, por conta e risco</td></tr>
+              <tr><th>Custo por mensagem</th><td>Cobrado pela Meta por mensagem</td><td>Geralmente mensalidade fixa</td></tr>
+              <tr><th>Selo e nome da empresa</th><td>Perfil comercial verificado</td><td>Perfil comum do WhatsApp</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cmp-note reveal">As APIs não oficiais são vendidas por várias empresas no Brasil, com nomes conhecidos. Os próprios fornecedores lembram que o uso fora das regras pode levar ao bloqueio do número.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Quando cada uma faz sentido</span>
+        <h2>A escolha depende do risco que você aceita</h2>
+      </div>
+      <p class="cmp-text reveal">Uma API não oficial pode servir para testes e para uso interno, em que perder o número não prejudica clientes. Para atender clientes, cobrar e enviar mensagens em nome da empresa, o número é um ativo: se ele for bloqueado, o histórico e o contato com a base vão junto.</p>
+      <p class="cmp-text reveal">Por isso o Lab019 conecta o WhatsApp só pela API oficial da Meta. A conta e o número ficam no seu nome, e você conecta numa janela da própria Meta, sem configuração técnica. <a href="/whatsapp/">Veja como conectar →</a></p>
+    </div>
+  </section>
+
+  <section class="section section-sm" style="background:var(--bg-soft);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Perguntas frequentes</span>
+        <h2>Dúvidas sobre a API do WhatsApp</h2>
+      </div>
+      <div class="faq reveal">
+        <details>
+          <summary>A API oficial é só para empresas grandes?</summary>
+          <p>Não. Hoje qualquer empresa pode conectar um número pela API oficial da Meta. No Lab019, você conecta numa janela da própria Meta, sem servidor nem programação.</p>
+        </details>
+        <details>
+          <summary>Posso usar o número que já tenho?</summary>
+          <p>Pode. Um número novo conecta direto. Por enquanto, um número que já está em uso no aplicativo do WhatsApp precisa deixar o aplicativo antes da conexão oficial.</p>
+        </details>
+        <details>
+          <summary>Por que a Meta cobra por mensagem na API oficial?</summary>
+          <p>A Meta cobra pelo envio de modelos e por algumas mensagens, conforme a categoria. No Lab019, esse custo sai dos seus créditos, de forma transparente, junto com o uso do Agente.</p>
+        </details>
+        <details>
+          <summary>Mensagens em massa pela API oficial são permitidas?</summary>
+          <p>Sim, para quem autorizou receber as suas mensagens e com modelos aprovados pela Meta. As respostas dos clientes caem direto no Agente.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <h2>Coloque um Agente no seu WhatsApp pela API oficial.</h2>
+        <p>Teste grátis por 14 dias, sem cartão, já com um número de WhatsApp e de voz para testar o seu agente.</p>
+        <a class="btn btn-primary btn-lg" href="https://app.lab019.ai" data-signup data-theme="support">Quero começar</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<!-- ===================== FOOTER ===================== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="brand"><span class="dot" aria-hidden="true">019</span> Lab019</div>
+        <p>Agentes de IA para atendimento e operação, com controles para evoluir cada processo. Nascido em Campinas, feito para o Brasil.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Produto</h4>
+          <a href="/#recursos">Plataforma</a>
+          <a href="/automacoes/">Automações</a>
+          <a href="/seguranca/">Segurança</a>
+          <a href="/#canais">Canais</a>
+          <a href="/preco/">Preço e créditos</a>
+        </div>
+        <div class="footer-col">
+          <h4>Páginas</h4>
+          <a href="/modelos/">Modelos</a>
+          <a href="/whatsapp/">WhatsApp</a>
+          <a href="/voz/">Voz e telefone</a>
+          <a href="/especialistas/">Especialistas</a>
+          <a href="/integracoes/">Integrações</a>
+          <a href="/handoff/">Atendimento humano</a>
+          <a href="/central-de-atendimento-whatsapp/">Central de atendimento</a>
+          <a href="/api-oficial-whatsapp/">API oficial do WhatsApp</a>
+          <a href="/meta-business-agent/">Meta Business Agent ou Lab019</a>
+          <a href="/agente-rapido/">Crie um agente grátis</a>
+          <a href="https://docs.lab019.ai/">Documentação</a>
+        </div>
+        <div class="footer-col">
+          <h4>Empresa</h4>
+          <a href="mailto:contato@lab019.ai">contato@lab019.ai</a>
+          <a href="https://lab019.com">lab019.com</a>
+          <a href="https://lab019.ai">lab019.ai</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="/termos/">Termos de Uso</a>
+          <a href="/privacidade/">Política de Privacidade</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-legal">
+      Lab019 é nome fantasia de <strong>INDRA CONSULTORIA EMPRESARIAL LTDA</strong> ·
+      CNPJ 04.022.591/0001-59 · Campinas, SP · Contato:
+      <a href="mailto:contato@lab019.ai">contato@lab019.ai</a>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Lab019 · Feito com 💚 em Campinas, SP</span>
+      <span>Automação com controle, do primeiro teste à operação.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var els = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window)) {
+      els.forEach(function (el) { el.classList.add("in"); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+</script>
+</body>
+</html>

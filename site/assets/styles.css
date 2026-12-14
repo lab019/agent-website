@@ -813,3 +813,10 @@ h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; margin: 0; }
   .consent-actions { width: 100%; }
   .consent-actions .btn { flex: 1; }
 }
+
+/* Comparison tables and text on comparison/guide pages (meta-business-agent, api-oficial-whatsapp) */
+.cmp-table tbody tr:not(:first-child) td,
+.cmp-table tbody tr:first-child td { font-size: 15px; font-weight: 500; white-space: normal; color: var(--ink-2); }
+.cmp-table td { text-align: left; }
+.cmp-note { margin-top: 14px; font-size: 14px; color: var(--ink-2); }
+.cmp-text { max-width: 760px; margin: 0 auto 14px; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
