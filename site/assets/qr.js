@@ -265,7 +265,7 @@ export function qrSvg(text, { label = 'Código QR', border = 4 } = {}) {
     }
   })
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="${escapeAttr(label)}" shape-rendering="crispEdges">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 ${size} ${size}" role="img" aria-label="${escapeAttr(label)}" shape-rendering="crispEdges">` +
     `<rect width="${size}" height="${size}" fill="#ffffff"/><path d="${path}" fill="#0f1720"/></svg>`
   )
 }

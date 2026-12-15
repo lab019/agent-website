@@ -20,7 +20,7 @@ URL = "https://agente-rapido.lab019.chat/?utm_source=lab019-site&amp;utm_medium=
 class DemoAgenteRapido(unittest.TestCase):
     def test_c1_link_under_the_hero(self):
         hero = re.search(r'<div class="hero-copy">(.*?)<div class="qr-pop"', HOME, re.S).group(1)
-        demo = re.search(r'<p class="hero-demo"><a href="([^"]+)">(.*?)<svg>', hero, re.S)
+        demo = re.search(r'<p class="hero-demo"><a href="([^"]+)">(.*?)<svg\b', hero, re.S)
         self.assertTrue(demo, "o link fica dentro do hero")
         self.assertEqual(demo.group(1), URL)
         self.assertEqual(demo.group(2), "Veja com o site da sua empresa")
