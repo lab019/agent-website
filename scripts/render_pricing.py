@@ -155,7 +155,7 @@ def _plan_card(plan, fx):
     profile = plan.get("profile") if isinstance(plan.get("profile"), dict) else None  # null = no summary (no list)
     on, off = [], []
     profile = profile or {}
-    channels = [CHANNEL_LABEL[c] for c in profile.get("channels", []) if isinstance(c, str) and c in CHANNEL_LABEL]
+    channels = [CHANNEL_LABEL[c] for c in (profile.get("channels") if isinstance(profile.get("channels"), list) else []) if isinstance(c, str) and c in CHANNEL_LABEL]
     if channels:
         on.append("Atende por " + ", ".join(channels))
     if profile.get("phone_number") is True:
@@ -180,14 +180,14 @@ def _plan_card(plan, fx):
         items += '<li><span class="ck">✓</span> Sem fidelidade — cancele quando quiser</li>'
     return (
         '<article class="plan plan--standard%s reveal">'
-        '<span class="tag">%s</span><h3>%s</h3><p class="billing-mode">%s</p>'
+        '%s<h3>%s</h3><p class="billing-mode">%s</p>'
         '<div class="price"><span class="amount">%s</span><span class="per">/ mês</span></div>'
         '<div class="credit-line">✓ %s* em créditos todo mês, para seus números e seu consumo</div>'
         '%s'
         '<a class="btn btn-primary btn-lg" href="https://app.lab019.ai" data-signup>Testar grátis</a></article>'
     ) % (
         " plan--recommended" if recommended else "",
-        "Recomendado" if recommended else "Plano",
+        '<span class="tag">Recomendado</span>' if recommended else "",
         html.escape(name.strip()),
         html.escape(tagline) if tagline else "Pré-pago · assinatura mensal",
         price,
@@ -201,6 +201,8 @@ def build_plans(payload):
     if not isinstance(payload, dict) or not isinstance(payload.get("plans"), list) or not payload["plans"]:
         raise PlanUnavailable("billing plans is not a non-empty list")
     plans = payload["plans"]
+    if all(isinstance(p, dict) and _is_int(p.get("position")) for p in plans):
+        plans = sorted(plans, key=lambda p: p["position"])
     if len(plans) > MAX_PLANS:
         raise PlanUnavailable("billing lists %d plans on sale, the page fits %d" % (len(plans), MAX_PLANS))
     raw_fx = payload.get("fx_brl_per_usd")

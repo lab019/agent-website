@@ -449,12 +449,12 @@ h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; margin: 0; }
 /* ---------- Pricing ---------- */
 .pricing-wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: stretch; }
 .pricing-wrap--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.pricing-wrap--plans { grid-template-columns: 1fr; }
+.pricing-wrap--plans { grid-template-columns: minmax(0, 1fr); }
 .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); width: 100%; max-width: calc(var(--n, 2) * 400px); margin-inline: auto; gap: 28px; align-items: stretch; }
 .plans-grid .plan .price { flex-wrap: wrap; }
 .plans-grid .plan .price .amount { font-size: 44px; white-space: nowrap; }
 @media (min-width: 901px) { .pricing-wrap--plans .plan--enterprise ul { display: block; columns: 2; column-gap: 28px; } .pricing-wrap--plans .plan--enterprise li { break-inside: avoid; margin-bottom: 12px; } }
-@media (max-width: 900px) { .pricing-wrap, .pricing-wrap--two, .pricing-wrap--plans { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .pricing-wrap, .pricing-wrap--two, .pricing-wrap--plans { grid-template-columns: minmax(0, 1fr); } }
 .plan {
   position: relative;
   display: flex;
