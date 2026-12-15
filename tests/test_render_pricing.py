@@ -241,13 +241,13 @@ class Main(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             op = FakeOpener(json.dumps(PLAN))
             run_main(make_site(tmp), op, env={})
-            self.assertEqual(op.urls, ["https://api.lab019.ai/billing/v1/public/plan"])
+            self.assertEqual(op.urls[0], "https://api.lab019.ai/billing/v1/public/plan")  # LIC-4059: /plans comes next, softly
 
     def test_c1_uses_public_api_base_env(self):
         with tempfile.TemporaryDirectory() as tmp:
             op = FakeOpener(json.dumps(PLAN))
             run_main(make_site(tmp), op, env={"PUBLIC_API_BASE": "https://api.staging.example.test"})
-            self.assertEqual(op.urls, ["https://api.staging.example.test/billing/v1/public/plan"])
+            self.assertEqual(op.urls[0], "https://api.staging.example.test/billing/v1/public/plan")
 
     # c2
     def test_c2_old_price_env_vars_have_no_effect(self):

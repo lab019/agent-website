@@ -15,6 +15,12 @@ the HTML files, so no price is ever written in the repo or in a repo Variable:
     {{plan_franchise|fallback}}  -> the same amount: the whole monthly fee becomes credits
     {{trial_credit|fallback}}    -> trial credit in whole reais (micro-USD x rate, half-up)
     {{plan_endpoint|fallback}}   -> the plan URL the build read, for the browser (LIC-3885)
+    {{plan_price_from|fallback}} -> the lowest monthly fee among the plans on sale (LIC-4059), plain text
+
+LIC-4059: the page also reads GET <PUBLIC_API_BASE>/billing/v1/public/plans (every plan on sale, in the
+storefront order, with a short tagline, the recommended flag and a profile summary) and replaces what sits between
+<!--plans:begin--> and <!--plans:end--> with one card per plan. If that route is missing or unusable the build
+keeps the single-plan card that is in the source (and says so), so the site never loses a price it could read.
 
 Outside JSON-LD, price/franchise/trial values come wrapped in <span data-plan="price|franchise|trial">
 so assets/live-pricing.js can refresh them when the page opens; the build value stays in the HTML
@@ -32,16 +38,23 @@ import math
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
-TOKEN_PATTERN = re.compile(r"\{\{(plan_price_number|plan_price|plan_franchise|trial_credit|plan_endpoint)\|([^}]*)\}\}")
+TOKEN_PATTERN = re.compile(
+    r"\{\{(plan_price_number|plan_price_from|plan_price|plan_franchise|trial_credit|plan_endpoint)\|([^}]*)\}\}"
+)
 LD_JSON_PATTERN = re.compile(r'(<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>)', re.DOTALL | re.IGNORECASE)
 LIVE_KEYS = {"plan_price": "price", "plan_franchise": "franchise", "trial_credit": "trial"}
 API_BASE_PATTERN = re.compile(r"https://[A-Za-z0-9.-]+(?::[0-9]{1,5})?", re.ASCII)
 DEFAULT_API_BASE = "https://api.lab019.ai"
 PLAN_PATH = "/billing/v1/public/plan"
+PLANS_PATH = "/billing/v1/public/plans"
+PLANS_BLOCK = re.compile(r"<!--plans:begin-->.*?<!--plans:end-->", re.DOTALL)
+MAX_PLANS = 4
+TAGLINE_MAX = 80
 TIMEOUT_SECONDS = 20
 MAX_BODY_BYTES = 65536
 MICRO = Decimal("1000000")
@@ -118,6 +131,112 @@ def fetch_plan(base_url, opener=urllib.request.urlopen, timeout=TIMEOUT_SECONDS)
     return payload
 
 
+CHANNEL_LABEL = {"chat": "chat", "whatsapp": "WhatsApp (API oficial da Meta)", "voice": "voz", "telegram": "Telegram", "widget": "widget no site"}
+
+
+def _money_from_credits(credits, fx):
+    return format_brl((Decimal(credits) / MICRO * fx).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
+def _plan_card(plan, fx):
+    """(html, price_cents) of one plan card, same markup as the single-plan card, every text escaped."""
+    name = plan.get("name")
+    cents = plan.get("price_brl_cents")
+    if not isinstance(name, str) or not name.strip():
+        raise PlanUnavailable("billing plan on sale has no name")
+    if not _is_int(cents) or cents <= 0:
+        raise PlanUnavailable("billing plan on sale has no positive price_brl_cents")
+    tagline = plan.get("tagline")
+    if tagline is not None and (not isinstance(tagline, str) or len(tagline) > TAGLINE_MAX):
+        raise PlanUnavailable("billing plan tagline is not a short text")
+    price = format_brl(Decimal(cents) / 100)
+    franchise = plan.get("franchise_credits")
+    franchise_brl = _money_from_credits(franchise, fx) if _is_int(franchise) and franchise > 0 else price
+    profile = plan.get("profile") if isinstance(plan.get("profile"), dict) else {}
+    on, off = [], []
+    channels = [CHANNEL_LABEL[c] for c in profile.get("channels", []) if isinstance(c, str) and c in CHANNEL_LABEL]
+    if channels:
+        on.append("Atende por " + ", ".join(channels))
+    if profile.get("phone_number") is True:
+        on.append("Seu número para telefone e WhatsApp, escolhido no catálogo, com preço em reais antes da compra")
+    elif profile.get("phone_number") is False:
+        off.append("Sem número de telefone incluído")
+    if profile.get("broadcasts") is True:
+        on.append("Jornadas de WhatsApp e disparos")
+    elif profile.get("broadcasts") is False:
+        off.append("Sem disparos")
+    models = profile.get("models_count")
+    if _is_int(models) and models > 0:
+        on.append("%d modelo%s de IA" % (models, "" if models == 1 else "s"))
+    cap = profile.get("cycle_spend_cap_credits")
+    if _is_int(cap) and cap > 0:
+        on.append("Teto de gasto por ciclo de %s*" % _money_from_credits(cap, fx))
+    recommended = plan.get("recommended") is True
+    items = "".join('<li><span class="ck">✓</span> %s</li>' % html.escape(t) for t in on)
+    items += "".join('<li class="off"><span class="ck">–</span> %s</li>' % html.escape(t) for t in off)
+    items += '<li><span class="ck">✓</span> Sem fidelidade — cancele quando quiser</li>'
+    return (
+        '<article class="plan plan--standard%s reveal">'
+        '<span class="tag">%s</span><h3>%s</h3><p class="billing-mode">%s</p>'
+        '<div class="price"><span class="amount">%s</span><span class="per">/ mês</span></div>'
+        '<div class="credit-line">✓ %s* em créditos todo mês, para seus números e seu consumo</div>'
+        '<ul>%s</ul>'
+        '<a class="btn btn-primary btn-lg" href="https://app.lab019.ai" data-signup>Testar grátis</a></article>'
+    ) % (
+        " plan--recommended" if recommended else "",
+        "Recomendado" if recommended else "Plano",
+        html.escape(name.strip()),
+        html.escape(tagline) if tagline else "Pré-pago · assinatura mensal",
+        price,
+        franchise_brl,
+        items,
+    ), cents
+
+
+def build_plans(payload):
+    """From the billing's /plans payload: ({'cards': html, 'plan_price_from': text}); raise PlanUnavailable if unusable."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("plans"), list) or not payload["plans"]:
+        raise PlanUnavailable("billing plans is not a non-empty list")
+    plans = payload["plans"]
+    if len(plans) > MAX_PLANS:
+        raise PlanUnavailable("billing lists %d plans on sale, the page fits %d" % (len(plans), MAX_PLANS))
+    raw_fx = payload.get("fx_brl_per_usd")
+    try:
+        fx = Decimal(raw_fx.strip()) if isinstance(raw_fx, str) else None
+    except ArithmeticError:
+        fx = None
+    if fx is None or not fx.is_finite() or fx <= 0:
+        raise PlanUnavailable("billing plans has no usable fx_brl_per_usd")
+    if sum(1 for p in plans if isinstance(p, dict) and p.get("recommended") is True) > 1:
+        raise PlanUnavailable("billing plans marks more than one plan as recommended")
+    cards, prices = [], []
+    for plan in plans:
+        if not isinstance(plan, dict):
+            raise PlanUnavailable("billing plan on sale is not an object")
+        card, cents = _plan_card(plan, fx)
+        cards.append(card)
+        prices.append(cents)
+    return {"cards": '<div class="plans-grid" style="--n:%d">%s</div>' % (len(cards), "".join(cards)), "plan_price_from": format_brl(Decimal(min(prices)) / 100)}
+
+
+def fetch_plans(base_url, opener=urllib.request.urlopen, timeout=TIMEOUT_SECONDS):
+    """GET the plans on sale; same failure contract as :func:`fetch_plan`."""
+    url = base_url + PLANS_PATH
+    request = urllib.request.Request(url, headers={"Accept": "application/json"})
+    try:
+        with opener(request, timeout=timeout) as response:
+            status = getattr(response, "status", None) or response.getcode()
+            if status != 200:
+                raise PlanUnavailable("billing answered HTTP %s at %s" % (status, url))
+            return json.loads(response.read(MAX_BODY_BYTES).decode("utf-8"))
+    except PlanUnavailable:
+        raise
+    except urllib.error.HTTPError as exc:
+        raise PlanUnavailable("billing answered HTTP %s at %s" % (exc.code, url)) from exc
+    except (OSError, ValueError) as exc:
+        raise PlanUnavailable("billing unreachable or unreadable at %s (%s)" % (url, exc)) from exc
+
+
 def _replace(match, config, live):
     name, fallback = match.groups()
     value = config.get(name)
@@ -135,6 +254,9 @@ def render(text, config):
     Values outside JSON-LD blocks are wrapped in a data-plan span for the live refresh;
     inside JSON-LD (odd parts of the split) they stay plain text so the JSON is valid.
     """
+    cards = config.get("plans_cards")
+    if cards:
+        text = PLANS_BLOCK.sub(lambda _m: cards, text)
     parts = LD_JSON_PATTERN.split(text)
     return "".join(
         TOKEN_PATTERN.sub(lambda m: _replace(m, config, live=index % 2 == 0), part)
@@ -160,6 +282,13 @@ def main(argv, env=None, opener=urllib.request.urlopen):
         base = _api_base(env)
         config = build_config(fetch_plan(base, opener=opener))
         config["plan_endpoint"] = base + PLAN_PATH
+        config["plan_price_from"] = config["plan_price"]
+        try:
+            plans = build_plans(fetch_plans(base, opener=opener))
+            config["plans_cards"] = plans["cards"]
+            config["plan_price_from"] = plans["plan_price_from"]
+        except PlanUnavailable as exc:
+            print("warning: plans not rendered, keeping the single-plan card: %s" % exc, file=sys.stderr)
     except PlanUnavailable as exc:
         print("error: site not rendered: %s" % exc, file=sys.stderr)
         return 1
@@ -180,7 +309,7 @@ def main(argv, env=None, opener=urllib.request.urlopen):
     for path, (original, out) in rendered.items():
         if out != original:
             path.write_text(out, encoding="utf-8")
-    print("pricing rendered from billing: %s" % ", ".join(sorted(config)))
+    print("pricing rendered from billing: %s" % ", ".join(sorted(k for k in config if k != "plans_cards")))
     return 0
 
 

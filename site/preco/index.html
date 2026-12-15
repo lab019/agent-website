@@ -41,7 +41,7 @@
     "@type": "Organization",
     "name": "Lab019"
   },
-  "description": "Teste por 14 dias sem cartão. Plano padrão com mensalidade de {{plan_price|um valor fixo}} por mês, e a mensalidade inteira vira créditos para números e consumo. Enterprise pós-pago, com contas-filhas e uma fatura.",
+  "description": "Teste por 14 dias sem cartão. Planos a partir de {{plan_price_from|um valor fixo}} por mês, e a mensalidade inteira vira créditos para números e consumo. Enterprise pós-pago, com contas-filhas e uma fatura.",
   "offers": {
     "@type": "Offer",
     "price": "{{plan_price_number|valor da mensalidade}}",
@@ -173,7 +173,7 @@
           <div class="hd-row" data-t="2.9"><div><b>Marina</b><small>WhatsApp · mensagem</small></div><div class="hd-st"><span class="hd-s2">IA atendendo</span></div></div>
           <div class="hd-row" data-t="3.1"><div><b>Rafael</b><small>Telefone · 01:12</small></div><div class="hd-st"><span class="hd-s2" data-t="3.1" data-out="4.2">IA atendendo</span><span class="hd-s3" data-t="4.2" data-out="5.5">Pediu uma pessoa</span><span class="hd-s4" data-t="5.5">Você assumiu</span></div></div>
           <div class="hd-row" data-t="3.3"><div><b>Júlia</b><small>WhatsApp · ligação</small></div><div class="hd-st"><span class="hd-s2">IA atendendo</span></div></div>
-          <div class="hd-end" data-t="7.2"><strong>{{plan_price|A assinatura}} por mês, que voltam inteiros em créditos.</strong><span>Teste grátis por 14 dias, sem cartão.</span></div>
+          <div class="hd-end" data-t="7.2"><strong>A partir de {{plan_price_from|A assinatura}} por mês, que voltam inteiros em créditos.</strong><span>Teste grátis por 14 dias, sem cartão.</span></div>
         </div></div>
         <div class="hd-bar"></div></div>
         <div class="hero-actions">
@@ -182,7 +182,7 @@
         </div>
         <p class="lead" style="margin-top:22px">
           Teste por 14 dias com {{trial_credit|uma quantia}}* em créditos, pela PTAX do cadastro, sem cartão: basta confirmar seu celular.
-          Depois, o plano padrão custa {{plan_price|um valor fixo}} por mês, e a mensalidade inteira vira créditos para seus números e seu consumo.
+          Depois, os planos começam em {{plan_price_from|um valor fixo}} por mês, e a mensalidade inteira vira créditos para seus números e seu consumo.
           Para a operação em escala, o Enterprise é pós-pago, com um compromisso mínimo que o consumo do mês abate,
           e reúne as contas das suas unidades ou clientes numa fatura só.
         </p>
@@ -192,8 +192,8 @@
 
   <section id="planos" class="section" style="padding-top:32px;scroll-margin-top:66px;">
     <div class="wrap">
-      <div class="pricing-wrap pricing-wrap--two">
-        <article class="plan plan--standard reveal">
+      <div class="pricing-wrap pricing-wrap--plans">
+        <!--plans:begin--><div class="plans-grid" style="--n:1"><article class="plan plan--standard reveal">
           <span class="tag">Plano padrão</span>
           <h3>Plano Lab019</h3>
           <p class="billing-mode">Pré-pago · assinatura mensal</p>
@@ -218,7 +218,7 @@
             <li><span class="ck">✓</span> Sem fidelidade — cancele quando quiser</li>
           </ul>
           <a class="btn btn-primary btn-lg" href="https://app.lab019.ai" data-signup>Testar grátis</a>
-        </article>
+        </article></div><!--plans:end-->
 
         <article id="enterprise" class="plan plan--enterprise reveal" style="scroll-margin-top:84px;">
           <span class="tag">Enterprise</span>
