@@ -152,8 +152,9 @@ def _plan_card(plan, fx):
     price = format_brl(Decimal(cents) / 100)
     franchise = plan.get("franchise_credits")
     franchise_brl = _money_from_credits(franchise, fx) if _is_int(franchise) and franchise > 0 else price
-    profile = plan.get("profile") if isinstance(plan.get("profile"), dict) else {}
+    profile = plan.get("profile") if isinstance(plan.get("profile"), dict) else None  # null = no summary (no list)
     on, off = [], []
+    profile = profile or {}
     channels = [CHANNEL_LABEL[c] for c in profile.get("channels", []) if isinstance(c, str) and c in CHANNEL_LABEL]
     if channels:
         on.append("Atende por " + ", ".join(channels))
@@ -172,15 +173,17 @@ def _plan_card(plan, fx):
     if _is_int(cap) and cap > 0:
         on.append("Teto de gasto por ciclo de %s*" % _money_from_credits(cap, fx))
     recommended = plan.get("recommended") is True
-    items = "".join('<li><span class="ck">✓</span> %s</li>' % html.escape(t) for t in on)
-    items += "".join('<li class="off"><span class="ck">–</span> %s</li>' % html.escape(t) for t in off)
-    items += '<li><span class="ck">✓</span> Sem fidelidade — cancele quando quiser</li>'
+    items = ""
+    if plan.get("profile") is not None:
+        items = "".join('<li><span class="ck">✓</span> %s</li>' % html.escape(t) for t in on)
+        items += "".join('<li class="off"><span class="ck">–</span> %s</li>' % html.escape(t) for t in off)
+        items += '<li><span class="ck">✓</span> Sem fidelidade — cancele quando quiser</li>'
     return (
         '<article class="plan plan--standard%s reveal">'
         '<span class="tag">%s</span><h3>%s</h3><p class="billing-mode">%s</p>'
         '<div class="price"><span class="amount">%s</span><span class="per">/ mês</span></div>'
         '<div class="credit-line">✓ %s* em créditos todo mês, para seus números e seu consumo</div>'
-        '<ul>%s</ul>'
+        '%s'
         '<a class="btn btn-primary btn-lg" href="https://app.lab019.ai" data-signup>Testar grátis</a></article>'
     ) % (
         " plan--recommended" if recommended else "",
@@ -189,7 +192,7 @@ def _plan_card(plan, fx):
         html.escape(tagline) if tagline else "Pré-pago · assinatura mensal",
         price,
         franchise_brl,
-        items,
+        '<ul>%s</ul>' % items if items else "",
     ), cents
 
 

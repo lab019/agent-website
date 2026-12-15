@@ -107,6 +107,14 @@ class PlansOnSale(unittest.TestCase):
         _, out, _ = build(evil)
         self.assertNotIn("<img", out)
 
+        bare = json.loads(json.dumps(PLANS))
+        bare["plans"][0]["profile"] = None  # a plan without profile has no summary list
+        bare["plans"][1]["profile"]["channels"] = ["chat", "carrier-pigeon"]  # unknown ids are ignored
+        code, out, _ = build(bare)
+        self.assertEqual(code, 0)
+        self.assertNotIn("Sem disparos", out)
+        self.assertNotIn("carrier-pigeon", out)
+
         for broken in (
             {"plans": [], "fx_brl_per_usd": "4"},
             dict(PLANS, plans=[dict(PLANS["plans"][0], price_brl_cents=0)]),
