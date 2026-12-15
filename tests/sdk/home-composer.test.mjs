@@ -29,7 +29,7 @@ function field(value = '') {
   return { value, placeholder: '', style: {}, scrollHeight: 0, addEventListener: (t, fn) => (listeners[t] = fn), listeners }
 }
 
-test('as 5 frases de antes, no ritmo de 3,2 s, e a home as entrega ao widget pelos atributos opcionais', () => {
+test('as 5 frases de antes, no ritmo de 3,2 s (o campo do fim da página; o do widget vem da chave, pelo painel)', () => {
   assert.deepEqual(c.PLACEHOLDERS, [
     'Pergunte qualquer coisa…',
     'Ex.: o agente consegue cobrar boletos vencidos pelo WhatsApp?',
@@ -38,12 +38,6 @@ test('as 5 frases de antes, no ritmo de 3,2 s, e a home as entrega ao widget pel
     'Ex.: quanto eu gastaria atendendo pelo WhatsApp?',
   ])
   assert.equal(c.ROTATE_MS, 3200)
-  const attrs = c.composerAttributes()
-  assert.deepEqual(JSON.parse(attrs['data-placeholders']), c.PLACEHOLDERS)
-  assert.deepEqual(
-    { ms: attrs['data-placeholder-ms'], idle: attrs['data-placeholder-idle'], grow: attrs['data-composer-grow'], voice: attrs['data-composer-voice'], look: attrs['data-composer-look'], tag: attrs['data-composer-tag'] },
-    { ms: '3200', idle: 'true', grow: '160', voice: 'true', look: 'hero', tag: 'Agente Lab019 · texto ou voz' },
-  )
 })
 
 test('as frases só passam com o campo vazio e sem foco', () => {

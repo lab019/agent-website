@@ -11,7 +11,7 @@
  * Sem a chave (desenvolvimento local, variável não definida) a página continua de pé: aparece o caminho alternativo.
  */
 import { mountSiteLines } from './site-lines.js'
-import { composerAttributes, wireMiniField, wireMiniMic } from './home-composer.js'
+import { wireMiniField, wireMiniMic } from './home-composer.js'
 
 export const EMBED_URL = 'https://app.lab019.ai/widget/v1/embed.js'
 export const AREA_ID = 'conversa-lab019'
@@ -26,7 +26,7 @@ export function readWidgetKey(doc = document) {
   return KEY_RE.test(key) ? key : ''
 }
 
-/** The loader <script>: inline format, into the home's own area. Appearance comes from the key's configuration. */
+/** The loader <script>: the minimal snippet (key, inline format, home's own area). The look comes from the key's configuration in the panel. */
 export function buildLoader(doc, key, src = EMBED_URL) {
   const script = doc.createElement('script')
   script.src = src
@@ -34,8 +34,6 @@ export function buildLoader(doc, key, src = EMBED_URL) {
   script.setAttribute('data-widget-key', key)
   script.setAttribute('data-layout', 'inline')
   script.setAttribute('data-target', `#${AREA_ID}`)
-  // the home's composer rules (rotating phrases, growing field, voice); a widget that doesn't know them ignores them
-  for (const [name, value] of Object.entries(composerAttributes())) script.setAttribute(name, value)
   return script
 }
 

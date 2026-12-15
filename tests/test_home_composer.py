@@ -2,7 +2,7 @@
 
 criterion -> test
 c1 | the field at the end of the page is a growing textarea (#mini-q, rows=1) that the home's composer rules drive | HomeComposer::test_c1
-c2 | the loader hands the widget the rotating phrases, the idle-only rule, the growth cap and the composer mic | tests/sdk/home.test.mjs
+c2 | the loader is the minimal snippet (key, inline, target): the phrases, rhythm, idle-only rule, look and status line come from the site key's configuration in the panel (LIC-4062) | tests/sdk/home.test.mjs
 c3 | the rules (phrases only with the field empty and unfocused, growth up to 160 px, Enter sends, the mic only when voice is on) are proven in node | tests/sdk/home-composer.test.mjs
 
 Stdlib only.
