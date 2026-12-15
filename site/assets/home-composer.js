@@ -1,7 +1,8 @@
 /*
  * The home's composer rules (LIC-3995): the five rotating phrases, the field that grows, Enter to send.
- * They were in the home's own chat until 7b98e47 swapped it for the platform widget; the widget now takes them as
- * optional data-* attributes (agent-web), and the #mini-q field at the end of the page follows the same rules here.
+ * They were in the home's own chat until 7b98e47 swapped it for the platform widget. The widget's own field gets them
+ * from the site key's configuration in the panel (LIC-4062: look, phrases, rhythm, idle-only, status line), no
+ * attribute in the snippet; the #mini-q field at the end of the page follows the same rules here.
  * Kept apart from home.js so they can be tested on their own (tests/sdk/home-composer.test.mjs).
  */
 
@@ -14,21 +15,6 @@ export const PLACEHOLDERS = [
 ]
 export const ROTATE_MS = 3200
 export const GROW_MAX_PX = 160
-
-/** The loader attributes that give the widget's composer the home's rules. Older widgets ignore what they don't know. */
-export function composerAttributes() {
-  return {
-    'data-placeholders': JSON.stringify(PLACEHOLDERS),
-    'data-placeholder-ms': String(ROTATE_MS),
-    'data-placeholder-idle': 'true',
-    'data-composer-grow': String(GROW_MAX_PX),
-    // the mic ("Falar") in the widget's starting composer; it only shows when the site's key has the voice channel on
-    'data-composer-voice': 'true',
-    // the landing page's large composer look and its status line (the look of the home's own chat before 7b98e47)
-    'data-composer-look': 'hero',
-    'data-composer-tag': 'Agente Lab019 · texto ou voz',
-  }
-}
 
 /** Grows a textarea with its text up to `max` px (then it scrolls); an empty field goes back to its own height. */
 export function growField(field, max = GROW_MAX_PX) {
