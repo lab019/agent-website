@@ -245,6 +245,11 @@ h2 { margin:10px 0 0; font-size:clamp(28px, 3.4vw, 42px); line-height:1.12; lett
   *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
 }
 
+.prices--plans { grid-template-columns:1fr; }
+.prices-grid { display:grid; grid-template-columns:repeat(var(--n,1),minmax(0,1fr)); gap:18px; max-width:calc(var(--n,1) * 420px + (var(--n,1) - 1) * 18px); margin-inline:auto; width:100%; }
+.price-card .tag { align-self:flex-start; margin-bottom:8px; padding:3px 9px; border-radius:999px; background:var(--brand); color:#fff; font-size:11px; font-weight:700; }
+.price-card li.off { color:var(--ink-3); } .price-card li .ck { flex:0 0 16px; text-align:center; color:var(--ink-3); }
+.prices-trial { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 16px; margin-top:22px; font-size:14.5px; color:var(--ink-2); }
 .price-card .amount .per { font-size:15px; font-weight:500; color:var(--ink-3); }
 .price-card .fine a { font-weight:600; }
 .footer .legal + .legal { margin-top:6px; padding-top:0; border-top:0; }
@@ -271,3 +276,4 @@ h2 { margin:10px 0 0; font-size:clamp(28px, 3.4vw, 42px); line-height:1.12; lett
 /* Rodapé: com quais provedores de IA o agente funciona */
 .models-line { margin:28px 0 0; font-size:13.5px; color:var(--ink-3); }
 .models-line b { font-weight:600; color:var(--ink-2); }
+@media (max-width: 980px) { .prices-grid { grid-template-columns:1fr; max-width:560px; } }
