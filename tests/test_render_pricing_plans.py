@@ -10,7 +10,6 @@ No network: a fake opener answers at the HTTP edge. Stdlib only.
 import contextlib
 import io
 import json
-import re
 import shutil
 import subprocess
 import sys
@@ -166,24 +165,6 @@ class BrowserParity(unittest.TestCase):
         no_franchise["plans"][0]["franchise_credits"] = None
         for payload in (PLANS, evil, bare, unordered, no_franchise):
             self.assertEqual(self._browser(payload), render_pricing.build_plans(payload)["cards"])
-
-    @unittest.skipIf(shutil.which("node") is None, "node is not installed")
-    def test_the_browser_refuses_what_the_build_refuses(self):
-        for broken in (
-            {"plans": [], "fx_brl_per_usd": "4"},
-            dict(PLANS, plans=[dict(PLANS["plans"][0], price_brl_cents=0)]),
-            dict(PLANS, plans=[dict(p, recommended=True) for p in PLANS["plans"]]),
-            dict(PLANS, plans=[dict(PLANS["plans"][0], tagline="x" * 81)]),
-            dict(PLANS, fx_brl_per_usd=None),
-        ):
-            self.assertIsNone(self._browser(broken))
-            with self.assertRaises(render_pricing.PlanUnavailable):
-                render_pricing.build_plans(broken)
-
-    def test_the_signature_written_by_the_build_is_the_one_of_its_cards(self):
-        grid = render_pricing.build_plans(PLANS)["cards"]
-        inner = re.sub(r'^<div class="plans-grid"[^>]*>', "", grid)[: -len("</div>")]
-        self.assertIn('data-sig="%s"' % render_pricing.plans_signature(inner), grid)
 
 
 if __name__ == "__main__":

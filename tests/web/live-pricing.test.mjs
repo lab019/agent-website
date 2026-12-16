@@ -165,6 +165,7 @@ test('plans: with the route out, unusable or without a grid or endpoint, the bui
     async () => ({ ok: true, json: async () => PLANS_ANSWER([]) }),
     async () => ({ ok: true, json: async () => PLANS_ANSWER([PLAN_ITEM({ price_brl_cents: 0 })]) }),
     async () => ({ ok: true, json: async () => PLANS_ANSWER([PLAN_ITEM({ recommended: true }), PLAN_ITEM({ recommended: true, position: 2 })]) }),
+    async () => ({ ok: true, json: async () => PLANS_ANSWER([PLAN_ITEM({ tagline: 'x'.repeat(81) })]) }),
     async () => ({ ok: true, json: async () => ({ ...PLANS_ANSWER([PLAN_ITEM()]), fx_brl_per_usd: null }) }),
     async () => ({ ok: true, json: async () => { throw new SyntaxError('not json') } }),
   ]
