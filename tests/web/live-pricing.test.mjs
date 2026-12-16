@@ -85,3 +85,99 @@ test('with the endpoint out, unusable or not configured, the page keeps the valu
   assert.equal(live.parsePlan(plan({ trial_credits: 2500000, fx_brl_per_usd: '5.000000' })).trial, 13)
   assert.equal(live.parsePlan(plan({ trial_credits: 1000000, fx_brl_per_usd: '0.5' })).trial, 1)
 })
+
+// ---- LIC-4059: the block of plans on sale is redrawn only when the billing answers something else than the build ----
+
+const PLANS_ENDPOINT = ENDPOINT + 's'
+const CTA = 'https://app.example.test'
+const gridHtml = (payload) => live.plansHtml(payload, CTA)
+const PLAN_ITEM = (over = {}) => ({
+  plan_id: 'basic',
+  name: 'Básico',
+  tagline: 'Para começar',
+  recommended: false,
+  position: 1,
+  price_brl_cents: 9900,
+  currency: 'BRL',
+  franchise_credits: 25_000_000,
+  profile: { channels: ['chat'], phone_number: false, broadcasts: false, models_count: 2, cycle_spend_cap_credits: null },
+  ...over,
+})
+const PLANS_ANSWER = (items) => ({ plans: items, trial_credits: 5_000_000, fx_brl_per_usd: '4.000000' })
+
+function fakePlansPage({ sig = 'builtsig0', endpoint = ENDPOINT, grid = true } = {}) {
+  const gridNode = {
+    attrs: { 'data-sig': sig, 'data-cta': CTA },
+    getAttribute(name) { return this.attrs[name] ?? null },
+    outerHTML: '<div class="plans-grid">BUILD</div>',
+  }
+  const cards = [{ classList: { added: [], add(c) { this.added.push(c) } } }]
+  const events = []
+  const script = { getAttribute: (name) => (name === 'data-plan-endpoint' ? endpoint : null) }
+  return {
+    gridNode,
+    cards,
+    events,
+    document: {
+      querySelector: (selector) => (selector === '.pricing-wrap--plans .plans-grid' && grid ? gridNode : null),
+      querySelectorAll: (selector) => {
+        if (selector === 'script[data-plan-endpoint]') return [script]
+        if (selector === '.pricing-wrap--plans .plan.reveal') return cards
+        return []
+      },
+      dispatchEvent: (event) => events.push(event.type),
+    },
+    Event: class { constructor(type) { this.type = type } },
+  }
+}
+
+test('plans: a different answer than the build replaces the grid, shows the new cards and re-applies the sign-up links', async () => {
+  const page = fakePlansPage()
+  const calls = []
+  const fetch = async (url, init) => {
+    calls.push([url, init])
+    return { ok: true, json: async () => PLANS_ANSWER([PLAN_ITEM(), PLAN_ITEM({ plan_id: 'plus', name: 'Plus', recommended: true, position: 2, price_brl_cents: 19900 })]) }
+  }
+  assert.equal(await live.refreshPlans({ document: page.document, fetch, Event: page.Event }), true)
+  assert.equal(calls[0][0], PLANS_ENDPOINT)
+  assert.equal(calls[0][1].credentials, 'omit')
+  assert.match(page.gridNode.outerHTML, /^<div class="plans-grid" style="--n:2" data-sig="[0-9a-f]{8}" data-cta="https:\/\/app\.example\.test">/)
+  assert.ok(page.gridNode.outerHTML.indexOf('Básico') < page.gridNode.outerHTML.indexOf('Plus'))
+  assert.equal((page.gridNode.outerHTML.match(/plan--recommended/g) || []).length, 1)
+  assert.deepEqual(page.cards[0].classList.added, ['in'])
+  assert.deepEqual(page.events, ['lab019:plans-redrawn'])
+})
+
+test('plans: the same answer as the build leaves the page untouched (no flash)', async () => {
+  const items = [PLAN_ITEM()]
+  const sig = /data-sig="([0-9a-f]{8})"/.exec(gridHtml(PLANS_ANSWER(items)))[1]
+  const page = fakePlansPage({ sig })
+  const fetch = async () => ({ ok: true, json: async () => PLANS_ANSWER(items) })
+  assert.equal(await live.refreshPlans({ document: page.document, fetch, Event: page.Event }), false)
+  assert.equal(page.gridNode.outerHTML, '<div class="plans-grid">BUILD</div>')
+  assert.deepEqual(page.events, [])
+})
+
+test('plans: with the route out, unusable or without a grid or endpoint, the build HTML stays and nothing is requested without them', async () => {
+  const failures = [
+    async () => { throw new TypeError('network down') },
+    async () => ({ ok: false, json: async () => ({ detail: 'no_plan_on_sale' }) }),
+    async () => ({ ok: true, json: async () => PLANS_ANSWER([]) }),
+    async () => ({ ok: true, json: async () => PLANS_ANSWER([PLAN_ITEM({ price_brl_cents: 0 })]) }),
+    async () => ({ ok: true, json: async () => PLANS_ANSWER([PLAN_ITEM({ recommended: true }), PLAN_ITEM({ recommended: true, position: 2 })]) }),
+    async () => ({ ok: true, json: async () => PLANS_ANSWER([PLAN_ITEM({ tagline: 'x'.repeat(81) })]) }),
+    async () => ({ ok: true, json: async () => ({ ...PLANS_ANSWER([PLAN_ITEM()]), fx_brl_per_usd: null }) }),
+    async () => ({ ok: true, json: async () => { throw new SyntaxError('not json') } }),
+  ]
+  for (const fetch of failures) {
+    const page = fakePlansPage()
+    assert.equal(await live.refreshPlans({ document: page.document, fetch, Event: page.Event }), false)
+    assert.equal(page.gridNode.outerHTML, '<div class="plans-grid">BUILD</div>')
+  }
+  for (const page of [fakePlansPage({ grid: false }), fakePlansPage({ endpoint: '' })]) {
+    let called = false
+    const fetch = async () => { called = true; return { ok: true, json: async () => PLANS_ANSWER([PLAN_ITEM()]) } }
+    assert.equal(await live.refreshPlans({ document: page.document, fetch, Event: page.Event }), false)
+    assert.equal(called, false)
+  }
+})

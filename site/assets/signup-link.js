@@ -42,4 +42,6 @@
   } else {
     apply()
   }
+  // The plan cards redrawn by live-pricing.js (LIC-4059) are new links: same utm params as the others.
+  document.addEventListener('lab019:plans-redrawn', apply)
 })()
