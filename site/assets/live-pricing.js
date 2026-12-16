@@ -117,7 +117,7 @@
     return Number((two * BigInt(credits) * scaled + denominator) / (two * denominator))
   }
 
-  function planCard(plan, rate, currency, cta) {
+  function planCard(plan, rate, currency, cta, variant) {
     var name = plan.name
     var cents = plan.price_brl_cents
     if (typeof name !== 'string' || !name.trim()) return null
@@ -146,6 +146,25 @@
       on.push('Teto de gasto por ciclo de ' + formatMoney(reaisFromCredits(p.cycle_spend_cap_credits, rate), currency) + '*')
     }
     var recommended = plan.recommended === true
+    var ctaHref = escapeHtml(cta)
+    var title = escapeHtml(name.trim())
+    var mode = tagline ? escapeHtml(tagline) : 'Pré-pago · assinatura mensal'
+    if (variant === 'home') {
+      var check = '<svg width="16" height="16"><use href="#i-check"/></svg>'
+      var lis = '<li class="credit-line">' + check + '<span>' + franchise + '* em créditos todo mês, para seus números e seu consumo</span></li>'
+      if (profile) {
+        lis += on.map(function (t) { return '<li>' + check + '<span>' + escapeHtml(t) + '</span></li>' }).join('')
+        lis += off.map(function (t) { return '<li class="off"><span class="ck">–</span><span>' + escapeHtml(t) + '</span></li>' }).join('')
+        lis += '<li>' + check + '<span>Sem fidelidade: cancele quando quiser</span></li>'
+      }
+      return (
+        '<div class="price-card' + (recommended ? ' main' : '') + '">' +
+        (recommended ? '<span class="tag">Recomendado</span>' : '') +
+        '<span class="mode">' + mode + '</span><h3>' + title + '</h3>' +
+        '<div class="amount">' + price + '<span class="per"> / mês</span></div><ul>' + lis + '</ul>' +
+        '<div class="actions"><a class="btn btn-primary" href="' + ctaHref + '" data-signup>Testar grátis</a></div></div>'
+      )
+    }
     var items = ''
     if (profile) {
       items = on.map(function (t) { return '<li><span class="ck">✓</span> ' + escapeHtml(t) + '</li>' }).join('')
@@ -155,16 +174,18 @@
     return (
       '<article class="plan plan--standard' + (recommended ? ' plan--recommended' : '') + ' reveal">' +
       (recommended ? '<span class="tag">Recomendado</span>' : '') +
-      '<h3>' + escapeHtml(name.trim()) + '</h3><p class="billing-mode">' + (tagline ? escapeHtml(tagline) : 'Pré-pago · assinatura mensal') + '</p>' +
+      '<h3>' + title + '</h3><p class="billing-mode">' + mode + '</p>' +
       '<div class="price"><span class="amount">' + price + '</span><span class="per">/ mês</span></div>' +
       '<div class="credit-line">✓ ' + franchise + '* em créditos todo mês, para seus números e seu consumo</div>' +
       (items ? '<ul>' + items + '</ul>' : '') +
-      '<a class="btn btn-primary btn-lg" href="' + escapeHtml(cta) + '" data-signup>Testar grátis</a></article>'
+      '<a class="btn btn-primary btn-lg" href="' + ctaHref + '" data-signup>Testar grátis</a></article>'
     )
   }
 
   // The grid of cards for GET /plans, as the build writes it (`cta` is the grid's data-cta: no host lives in this script); null when the answer is not usable (the page keeps the build).
-  function plansHtml(payload, cta) {
+  function plansHtml(payload, cta, variant) {
+    variant = variant || 'preco'
+    if (variant !== 'preco' && variant !== 'home') return null
     if (typeof cta !== 'string' || !/^https:\/\/[A-Za-z0-9.-]+$/.test(cta)) return null
     if (!payload || typeof payload !== 'object' || !Array.isArray(payload.plans) || !payload.plans.length) return null
     if (typeof payload.fx_brl_per_usd !== 'string' || typeof BigInt !== 'function' || typeof TextEncoder !== 'function') return null
@@ -181,12 +202,15 @@
     var currency = 'BRL'
     var cards = []
     for (var i = 0; i < plans.length; i++) {
-      var card = planCard(plans[i], rate, currency, cta)
+      var card = planCard(plans[i], rate, currency, cta, variant)
       if (card === null) return null
       cards.push(card)
     }
     var inner = cards.join('')
-    return '<div class="plans-grid" style="--n:' + cards.length + '" data-sig="' + signature(inner) + '" data-cta="' + escapeHtml(cta) + '">' + inner + '</div>'
+    return (
+      '<div class="plans-grid' + (variant === 'home' ? ' prices-grid' : '') + '" style="--n:' + cards.length + '" data-sig="' + signature(inner) +
+      '" data-cta="' + escapeHtml(cta) + '"' + (variant === 'home' ? ' data-variant="home"' : '') + '>' + inner + '</div>'
+    )
   }
 
   function plansEndpointOf(doc) {
@@ -197,7 +221,7 @@
   // Replaces the grid when the billing's plans are not the ones the build wrote. Returns true when it did.
   function refreshPlans(env) {
     var endpoint = plansEndpointOf(env.document)
-    var grid = env.document.querySelector('.pricing-wrap--plans .plans-grid')
+    var grid = env.document.querySelector('.pricing-wrap--plans .plans-grid, .prices--plans .plans-grid')
     if (!endpoint || !grid || typeof env.fetch !== 'function') return Promise.resolve(false)
     var controller = typeof AbortController === 'function' ? new AbortController() : null
     var timer = controller ? setTimeout(function () { controller.abort() }, TIMEOUT_MS) : null
@@ -216,13 +240,13 @@
         return response.json()
       })
       .then(function (payload) {
-        var html = plansHtml(payload, grid.getAttribute('data-cta'))
+        var html = plansHtml(payload, grid.getAttribute('data-cta'), grid.getAttribute('data-variant'))
         if (html === null) throw new Error('plans unusable')
         var sig = /data-sig="([0-9a-f]{8})"/.exec(html)[1]
         if (grid.getAttribute('data-sig') === sig) return false
         grid.outerHTML = html
         // The new cards are born visible (the page's reveal observer already ran) and their sign-up links get the page's utm params.
-        var cards = env.document.querySelectorAll('.pricing-wrap--plans .plan.reveal')
+        var cards = env.document.querySelectorAll('.pricing-wrap--plans .plan.reveal')  // the home cards have no reveal
         for (var i = 0; i < cards.length; i++) cards[i].classList.add('in')
         if (typeof env.document.dispatchEvent === 'function' && typeof env.Event === 'function') {
           env.document.dispatchEvent(new env.Event('lab019:plans-redrawn'))

@@ -181,7 +181,7 @@ class NoFixedValues(unittest.TestCase):
                 self.assertIn(tok, raw)
 
     def test_whatsapp_uses_plan_price_token(self):
-        self.assertIn("{{plan_price|", read("whatsapp"))
+        self.assertIn("{{plan_price_from|", read("whatsapp"))
 
     def test_deploy_still_renders_pricing_on_site(self):
         deploy = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(

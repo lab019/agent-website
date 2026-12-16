@@ -43,6 +43,7 @@ PLANS = {
 PAGE = (
     '<section><div class="pricing-wrap pricing-wrap--plans"><!--plans:begin--><article class="plan">OLD</article>'
     '<!--plans:end--><article id="enterprise">ENT</article></div><p>a partir de {{plan_price_from|FB}}</p></section>'
+    '<div class="prices--plans"><!--plans:begin:home--><div class="price-card">OLDHOME</div><!--plans:end--></div>'
     '<meta name="description" content="Planos a partir de {{plan_price_from|FB}} por mês" />'
     '<script type="application/ld+json">{"offers": {"price": "{{plan_price_number|FB}}"}}</script>'
 )
@@ -95,10 +96,12 @@ class PlansOnSale(unittest.TestCase):
 
         self.assertEqual(code, 0)
         self.assertNotIn("OLD", out)
+        self.assertNotIn("OLDHOME", out)  # the home block is drawn too, in the home's markup
+        self.assertEqual(out.count('class="price-card main"'), 1)
         self.assertLess(out.index("Básico"), out.index("Plus"))
         self.assertLess(out.index("Plus"), out.index('id="enterprise"'))
         self.assertIn("Para começar a atender pelo chat", out)
-        self.assertEqual(out.count("Recomendado"), 1)
+        self.assertEqual(out.count("Recomendado"), 2)  # once on /preco's grid and once on the home's
         self.assertIn("R$ 99", out)
         self.assertIn("R$ 199", out)
         self.assertIn("a partir de R$ 99", out)  # the lowest fee of the plans on sale
@@ -137,6 +140,7 @@ class PlansOnSale(unittest.TestCase):
 
         self.assertEqual(code, 0)
         self.assertIn("OLD", out)  # the card in the source stays
+        self.assertIn("OLDHOME", out)
         self.assertIn("a partir de R$ 199", out)  # the fee of the plan the billing already gave
         self.assertIn('"price": "199.00"', out)  # and so does the JSON-LD
         self.assertIn("warning: plans not rendered", err)
@@ -145,14 +149,14 @@ class PlansOnSale(unittest.TestCase):
 class BrowserParity(unittest.TestCase):
     """LIC-4059: assets/live-pricing.js redraws the plans in the browser; it must write the same cards as the build."""
 
-    def _browser(self, payload):
+    def _browser(self, payload, variant="preco"):
         script = (
             "const live = require(process.argv[1]);"
-            "const out = live.plansHtml(JSON.parse(process.argv[2]), 'https://app.lab019.ai');"
+            "const out = live.plansHtml(JSON.parse(process.argv[2]), 'https://app.lab019.ai', process.argv[3]);"
             "process.stdout.write(JSON.stringify(out));"
         )
         done = subprocess.run(
-            ["node", "-e", script, str(ROOT / "site" / "assets" / "live-pricing.js"), json.dumps(payload)],
+            ["node", "-e", script, str(ROOT / "site" / "assets" / "live-pricing.js"), json.dumps(payload), variant],
             capture_output=True, text=True, check=True,
         )
         return json.loads(done.stdout)
@@ -170,7 +174,9 @@ class BrowserParity(unittest.TestCase):
         no_franchise = json.loads(json.dumps(PLANS))
         no_franchise["plans"][0]["franchise_credits"] = None
         for payload in (PLANS, evil, bare, unordered, no_franchise):
-            self.assertEqual(self._browser(payload), render_pricing.build_plans(payload)["cards"])
+            built = render_pricing.build_plans(payload)
+            self.assertEqual(self._browser(payload), built["cards"])
+            self.assertEqual(self._browser(payload, "home"), built["cards_home"])  # the home's markup too
 
 
 if __name__ == "__main__":

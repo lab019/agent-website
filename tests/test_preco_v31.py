@@ -114,7 +114,9 @@ def parse_rendered(rel):
     import render_pricing
     html = (SITE / rel).read_text(encoding="utf-8")
     p = Page()
-    rendered = render_pricing.render(html, render_pricing.build_config(FIXTURE_PLAN))
+    config = render_pricing.build_config(FIXTURE_PLAN)
+    config["plan_price_from"] = config["plan_price"]  # what main() sets: the lowest fee, the single plan's when /plans is down
+    rendered = render_pricing.render(html, config)
     # the live-refresh wrapper (LIC-3885) is not visible text: read the page as the visitor sees it
     p.feed(re.sub(r'<span data-plan="[a-z]+">([^<]*)</span>', r"\1", rendered))
     p.close()
