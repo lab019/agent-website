@@ -1,8 +1,10 @@
-/* Mobile menu panel (header.nav.open), shared with assets/nav-burger.js. Loaded after home.css: the burger shows from
-   860 px down (where .nav-links hides), not only at 640 px, so no width is left without a way to the links. */
+/* Mobile menu (header.nav.open), shared by the home and the pages on styles.css, with assets/nav-burger.js. Loaded after
+   the page's own CSS. The burger shows from 860 px down (where .nav-links hides), so no width is left without a way to
+   the links; the base look of the button is repeated here for the pages that do not load home.css. */
+.nav-burger { display:none; flex:0 0 auto; width:40px; height:40px; padding:0; border-radius:10px; border:1px solid var(--border); background:var(--surface); align-items:center; justify-content:center; color:var(--ink-2); cursor:pointer; }
 @media (max-width: 860px) {
   .nav-burger { display:inline-flex; }
-  .nav.open .nav-links { display:flex; flex-direction:column; gap:0; position:absolute; top:100%; left:0; right:0; padding:4px 16px 12px; background:var(--surface); border-bottom:1px solid var(--border); box-shadow:var(--shadow-md); }
+  .nav.open .nav-links { display:flex; flex-direction:column; align-items:stretch; gap:0; position:absolute; top:100%; left:0; right:0; padding:4px 16px 12px; background:var(--surface); border-bottom:1px solid var(--border); box-shadow:var(--shadow-md); }
   .nav.open .nav-links a { padding:14px 4px; font-size:16px; border-bottom:1px solid var(--border); }
   .nav.open .nav-links a:last-child { border-bottom:0; }
 }
