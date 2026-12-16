@@ -222,20 +222,20 @@
       <span class="eyebrow">Planos</span>
       <h2>Comece com um fluxo. Contrate para a operação inteira.</h2>
     </div>
-    <div class="prices">
-      <div class="price-card main">
+    <div class="prices prices--plans">
+      <!--plans:begin:home--><div class="plans-grid prices-grid" style="--n:1" data-cta="https://app.lab019.ai" data-variant="home"><div class="price-card main">
         <span class="mode">Pré-pago · assinatura mensal</span>
         <h3>Plano Lab019</h3>
         <div class="amount">{{plan_price|Assinatura}}<span class="per"> / mês</span></div>
         <ul>
           <li class="credit-line"><svg width="16" height="16"><use href="#i-check"/></svg><span>{{plan_franchise|uma quantia}}* em créditos todo mês, para seus números e seu consumo</span></li>
           <li><svg width="16" height="16"><use href="#i-check"/></svg><span>Todos os recursos: WhatsApp, voz, site, API e especialistas</span></li>
-          <li><svg width="16" height="16"><use href="#i-check"/></svg><span>Teste de 14 dias com {{trial_credit|uma quantia}}* em créditos, sem cartão</span></li>
           <li><svg width="16" height="16"><use href="#i-check"/></svg><span>Sem fidelidade: cancele quando quiser</span></li>
         </ul>
-        <div class="actions"><a class="btn btn-primary" href="https://app.lab019.ai" data-signup>Testar grátis</a><button class="ask-link" type="button" data-ask="Quanto eu gastaria por mês?"><svg width="15" height="15"><use href="#i-ask"/></svg>Pergunte quanto você gastaria</button></div>
-        <p class="fine" id="nota-ptax">* Créditos guardados em dólar e convertidos pela PTAX de venda do Banco Central; o valor em reais pode variar com o câmbio. <a href="/preco/#ptax">Entenda a PTAX</a>.</p>
-      </div>
+        <div class="actions"><a class="btn btn-primary" href="https://app.lab019.ai" data-signup>Testar grátis</a></div>
+      </div></div><!--plans:end-->
+      <p class="prices-trial"><span>Teste de 14 dias com {{trial_credit|uma quantia}}* em créditos, sem cartão.</span><button class="ask-link" type="button" data-ask="Quanto eu gastaria por mês?"><svg width="15" height="15"><use href="#i-ask"/></svg>Pergunte quanto você gastaria</button></p>
+      <p class="fine" id="nota-ptax">* Créditos guardados em dólar e convertidos pela PTAX de venda do Banco Central; o valor em reais pode variar com o câmbio. <a href="/preco/#ptax">Entenda a PTAX</a>.</p>
       <div class="price-card plan--enterprise">
         <span class="mode">Pós-pago · contrato por organização</span>
         <h3>Para a sua operação</h3>

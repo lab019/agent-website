@@ -105,9 +105,9 @@ const PLAN_ITEM = (over = {}) => ({
 })
 const PLANS_ANSWER = (items) => ({ plans: items, trial_credits: 5_000_000, fx_brl_per_usd: '4.000000' })
 
-function fakePlansPage({ sig = 'builtsig0', endpoint = ENDPOINT, grid = true } = {}) {
+function fakePlansPage({ sig = 'builtsig0', endpoint = ENDPOINT, grid = true, variant = null } = {}) {
   const gridNode = {
-    attrs: { 'data-sig': sig, 'data-cta': CTA },
+    attrs: { 'data-sig': sig, 'data-cta': CTA, ...(variant ? { 'data-variant': variant } : {}) },
     getAttribute(name) { return this.attrs[name] ?? null },
     outerHTML: '<div class="plans-grid">BUILD</div>',
   }
@@ -119,7 +119,7 @@ function fakePlansPage({ sig = 'builtsig0', endpoint = ENDPOINT, grid = true } =
     cards,
     events,
     document: {
-      querySelector: (selector) => (selector === '.pricing-wrap--plans .plans-grid' && grid ? gridNode : null),
+      querySelector: (selector) => (selector.includes('.plans-grid') && grid ? gridNode : null),
       querySelectorAll: (selector) => {
         if (selector === 'script[data-plan-endpoint]') return [script]
         if (selector === '.pricing-wrap--plans .plan.reveal') return cards
@@ -146,6 +146,12 @@ test('plans: a different answer than the build replaces the grid, shows the new 
   assert.equal((page.gridNode.outerHTML.match(/plan--recommended/g) || []).length, 1)
   assert.deepEqual(page.cards[0].classList.added, ['in'])
   assert.deepEqual(page.events, ['lab019:plans-redrawn'])
+
+  // the home draws its own card markup, chosen by the grid's data-variant
+  const home = fakePlansPage({ variant: 'home' })
+  await live.refreshPlans({ document: home.document, fetch, Event: home.Event })
+  assert.match(home.gridNode.outerHTML, /^<div class="plans-grid prices-grid" style="--n:2" data-sig="[0-9a-f]{8}" data-cta="[^"]+" data-variant="home"><div class="price-card"><span class="mode">Para começar<\/span>/)
+  assert.equal((home.gridNode.outerHTML.match(/<span class="tag">Recomendado<\/span>/g) || []).length, 1)
 })
 
 test('plans: the same answer as the build leaves the page untouched (no flash)', async () => {

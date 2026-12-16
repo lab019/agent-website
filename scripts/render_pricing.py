@@ -20,7 +20,7 @@ the HTML files, so no price is ever written in the repo or in a repo Variable:
 
 LIC-4059: the page also reads GET <PUBLIC_API_BASE>/billing/v1/public/plans (every plan on sale, in the
 storefront order, with a short tagline, the recommended flag and a profile summary) and replaces what sits between
-<!--plans:begin--> and <!--plans:end--> with one card per plan. If that route is missing or unusable the build
+<!--plans:begin--> and <!--plans:end--> with one card per plan (<!--plans:begin:home--> is the home's markup). If that route is missing or unusable the build
 keeps the single-plan card that is in the source (and says so), so the site never loses a price it could read.
 
 Outside JSON-LD, price/franchise/trial values come wrapped in <span data-plan="price|franchise|trial">
@@ -53,7 +53,7 @@ API_BASE_PATTERN = re.compile(r"https://[A-Za-z0-9.-]+(?::[0-9]{1,5})?", re.ASCI
 DEFAULT_API_BASE = "https://api.lab019.ai"
 PLAN_PATH = "/billing/v1/public/plan"
 PLANS_PATH = "/billing/v1/public/plans"
-PLANS_BLOCK = re.compile(r"<!--plans:begin-->.*?<!--plans:end-->", re.DOTALL)
+PLANS_BLOCK = re.compile(r"<!--plans:begin(?::([a-z]+))?-->.*?<!--plans:end-->", re.DOTALL)
 MAX_PLANS = 4
 CTA_HREF = "https://app.lab019.ai"  # the sign-up link of every card; the grid carries it (data-cta) for the browser
 TAGLINE_MAX = 80
@@ -140,8 +140,8 @@ def _money_from_credits(credits, fx):
     return format_brl((Decimal(credits) / MICRO * fx).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
 
-def _plan_card(plan, fx):
-    """(html, price_cents) of one plan card, same markup as the single-plan card, every text escaped."""
+def _plan_card(plan, fx, variant="preco"):
+    """(html, price_cents) of one plan card, same markup as the single-plan card of the page (`variant`: preco | home), every text escaped."""
     name = plan.get("name")
     cents = plan.get("price_brl_cents")
     if not isinstance(name, str) or not name.strip():
@@ -180,6 +180,26 @@ def _plan_card(plan, fx):
         items = "".join('<li><span class="ck">✓</span> %s</li>' % html.escape(t) for t in on)
         items += "".join('<li class="off"><span class="ck">–</span> %s</li>' % html.escape(t) for t in off)
         items += '<li><span class="ck">✓</span> Sem fidelidade — cancele quando quiser</li>'
+    if variant == "home":
+        check = '<svg width="16" height="16"><use href="#i-check"/></svg>'
+        lis = '<li class="credit-line">%s<span>%s* em créditos todo mês, para seus números e seu consumo</span></li>' % (check, franchise_brl)
+        if plan.get("profile") is not None:
+            lis += "".join("<li>%s<span>%s</span></li>" % (check, html.escape(t)) for t in on)
+            lis += "".join('<li class="off"><span class="ck">–</span><span>%s</span></li>' % html.escape(t) for t in off)
+            lis += "<li>%s<span>Sem fidelidade: cancele quando quiser</span></li>" % check
+        return (
+            '<div class="price-card%s">%s<span class="mode">%s</span><h3>%s</h3>'
+            '<div class="amount">%s<span class="per"> / mês</span></div><ul>%s</ul>'
+            '<div class="actions"><a class="btn btn-primary" href="%s" data-signup>Testar grátis</a></div></div>'
+        ) % (
+            " main" if recommended else "",
+            '<span class="tag">Recomendado</span>' if recommended else "",
+            html.escape(tagline) if tagline else "Pré-pago · assinatura mensal",
+            html.escape(name.strip()),
+            price,
+            lis,
+            CTA_HREF,
+        ), cents
     return (
         '<article class="plan plan--standard%s reveal">'
         '%s<h3>%s</h3><p class="billing-mode">%s</p>'
@@ -239,7 +259,12 @@ def build_plans(payload):
     inner = "".join(cards)
     # data-sig: FNV-1a of the cards, so assets/live-pricing.js redraws the block only when the billing now answers
     # something else than what this build wrote (the same function lives in the script; tests keep them equal).
-    return {"cards": '<div class="plans-grid" style="--n:%d" data-sig="%s" data-cta="%s">%s</div>' % (len(cards), plans_signature(inner), CTA_HREF, inner), "plan_price_from": format_brl(Decimal(min(prices)) / 100), "plan_price_number": _plain_decimal(min(prices))}
+    grids = {"cards": '<div class="plans-grid" style="--n:%d" data-sig="%s" data-cta="%s">%s</div>' % (len(cards), plans_signature(inner), CTA_HREF, inner)}
+    home = "".join(_plan_card(plan, fx, "home")[0] for plan in plans)
+    grids["cards_home"] = '<div class="plans-grid prices-grid" style="--n:%d" data-sig="%s" data-cta="%s" data-variant="home">%s</div>' % (len(cards), plans_signature(home), CTA_HREF, home)
+    grids["plan_price_from"] = format_brl(Decimal(min(prices)) / 100)
+    grids["plan_price_number"] = _plain_decimal(min(prices))
+    return grids
 
 
 def fetch_plans(base_url, opener=urllib.request.urlopen, timeout=TIMEOUT_SECONDS):
@@ -277,9 +302,8 @@ def render(text, config):
     Values outside JSON-LD blocks are wrapped in a data-plan span for the live refresh;
     inside JSON-LD (odd parts of the split) they stay plain text so the JSON is valid.
     """
-    cards = config.get("plans_cards")
-    if cards:
-        text = PLANS_BLOCK.sub(lambda _m: cards, text)
+    blocks = {"": config.get("plans_cards"), "home": config.get("plans_cards_home")}
+    text = PLANS_BLOCK.sub(lambda m: blocks.get(m.group(1) or "") or m.group(0), text)
     parts = LD_JSON_PATTERN.split(text)
     return "".join(
         TOKEN_PATTERN.sub(lambda m: _replace(m, config, live=index % 2 == 0), part)
@@ -309,6 +333,7 @@ def main(argv, env=None, opener=urllib.request.urlopen):
         try:
             plans = build_plans(fetch_plans(base, opener=opener))
             config["plans_cards"] = plans["cards"]
+            config["plans_cards_home"] = plans["cards_home"]
             config["plan_price_from"] = plans["plan_price_from"]
             config["plan_price_number"] = plans["plan_price_number"]  # JSON-LD offers.price = the same lowest fee
         except PlanUnavailable as exc:

@@ -62,7 +62,7 @@
       "name": "Como funciona o teste grátis?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Você confirma seu celular e recebe {{trial_credit|uma quantia}}* em créditos, pela PTAX do cadastro, para usar por 14 dias, sem cartão e sem CNPJ. O teste já vem com um número de WhatsApp e de voz para você testar o seu agente, e a voz também funciona pelo navegador. SMS fica fora do teste. Cada celular faz um teste, e o saldo não usado vence ao fim do prazo. Depois, o plano padrão custa {{plan_price|um valor fixo}} por mês."
+        "text": "Você confirma seu celular e recebe {{trial_credit|uma quantia}}* em créditos, pela PTAX do cadastro, para usar por 14 dias, sem cartão e sem CNPJ. O teste já vem com um número de WhatsApp e de voz para você testar o seu agente, e a voz também funciona pelo navegador. SMS fica fora do teste. Cada celular faz um teste, e o saldo não usado vence ao fim do prazo. Depois, os planos começam em {{plan_price_from|um valor fixo}} por mês."
       }
     },
     {
@@ -70,7 +70,7 @@
       "name": "O que está incluso na mensalidade?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Todos os recursos da plataforma e {{plan_franchise|uma quantia}}* em créditos mensais. Os créditos pagam seus números de telefone e WhatsApp e o consumo de IA, voz e mensagens, cobradas por mensagem enviada e recebida. O preço mensal de cada número aparece em reais antes da compra, e o de cada item, no painel antes do uso. A habilitação do WhatsApp depende dos requisitos do canal oficial. Para outros volumes ou condições de preço, montamos um contrato por organização."
+        "text": "Todos os recursos da plataforma, e a mensalidade inteira vira créditos mensais: os planos começam em {{plan_price_from|um valor fixo}} por mês. Os créditos pagam seus números de telefone e WhatsApp e o consumo de IA, voz e mensagens, cobradas por mensagem enviada e recebida. O preço mensal de cada número aparece em reais antes da compra, e o de cada item, no painel antes do uso. A habilitação do WhatsApp depende dos requisitos do canal oficial. Para outros volumes ou condições de preço, montamos um contrato por organização."
       }
     },
     {
@@ -197,7 +197,6 @@
     <div class="wrap">
       <div class="pricing-wrap pricing-wrap--plans">
         <!--plans:begin--><div class="plans-grid" style="--n:1" data-cta="https://app.lab019.ai"><article class="plan plan--standard reveal">
-          <span class="tag">Plano padrão</span>
           <h3>Plano Lab019</h3>
           <p class="billing-mode">Pré-pago · assinatura mensal</p>
           <div class="price">
@@ -280,7 +279,7 @@
             </div>
             <div class="credits-row">
               <span class="b c2">2</span>
-              <div><strong>{{plan_franchise|uma quantia}}* em créditos todo mês</strong><span>A mensalidade inteira vira créditos. Eles pagam primeiro o número e o consumo do mês e valem até o fim do ciclo.</span></div>
+              <div><strong>A mensalidade inteira em créditos todo mês</strong><span>Os planos começam em {{plan_price_from|um valor fixo}} por mês. Eles pagam primeiro o número e o consumo do mês e valem até o fim do ciclo.</span></div>
             </div>
             <div class="credits-row">
               <span class="b c3">3</span>
@@ -389,11 +388,11 @@
       <div class="faq reveal">
         <details>
           <summary>Como funciona o teste grátis?</summary>
-          <p>Você confirma seu celular e recebe <strong>{{trial_credit|uma quantia}}* em créditos, pela PTAX do cadastro, para usar por 14 dias, sem cartão e sem CNPJ</strong>. O teste já vem com um número de WhatsApp e de voz para você testar o seu agente, e a voz também funciona pelo navegador. SMS fica fora do teste. Cada celular faz um teste, e o saldo não usado vence ao fim do prazo. Depois, o plano padrão custa {{plan_price|um valor fixo}} por mês.</p>
+          <p>Você confirma seu celular e recebe <strong>{{trial_credit|uma quantia}}* em créditos, pela PTAX do cadastro, para usar por 14 dias, sem cartão e sem CNPJ</strong>. O teste já vem com um número de WhatsApp e de voz para você testar o seu agente, e a voz também funciona pelo navegador. SMS fica fora do teste. Cada celular faz um teste, e o saldo não usado vence ao fim do prazo. Depois, os planos começam em {{plan_price_from|um valor fixo}} por mês.</p>
         </details>
         <details>
           <summary>O que está incluso na mensalidade?</summary>
-          <p>Todos os recursos da plataforma e <strong>{{plan_franchise|uma quantia}}* em créditos mensais</strong>. Os créditos pagam seus números de telefone e WhatsApp e o consumo de IA, voz e mensagens, cobradas por mensagem enviada e recebida. O preço mensal de cada número aparece em reais antes da compra, e o de cada item, no painel antes do uso. A habilitação do WhatsApp depende dos requisitos do canal oficial. Para outros volumes ou condições de preço, montamos um contrato por organização.</p>
+          <p>Todos os recursos da plataforma, e <strong>a mensalidade inteira vira créditos mensais</strong>: os planos começam em {{plan_price_from|um valor fixo}} por mês. Os créditos pagam seus números de telefone e WhatsApp e o consumo de IA, voz e mensagens, cobradas por mensagem enviada e recebida. O preço mensal de cada número aparece em reais antes da compra, e o de cada item, no painel antes do uso. A habilitação do WhatsApp depende dos requisitos do canal oficial. Para outros volumes ou condições de preço, montamos um contrato por organização.</p>
         </details>
         <details id="ptax">
           <summary>Por que os valores em reais têm *? O que é a PTAX?</summary>
