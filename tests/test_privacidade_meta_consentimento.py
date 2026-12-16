@@ -12,9 +12,9 @@ import unittest
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "site"
-# Current policy version (bumped on 2026-12-09 for the MCP connector section, LIC-3932; the cookie notice text version
+# Current policy version (bumped on 2026-12-16 for the DeepSeek and Voyage AI operators; before: 2026-12-09, MCP connector section, LIC-3932; the cookie notice text version
 # is separate: CONSENT_TEXT_VERSION in assets/analytics.js).
-VERSION = "2026-12-09"
+VERSION = "2026-12-16"
 
 
 def _text(page: str) -> str:
@@ -27,7 +27,7 @@ class PrivacyMeta(unittest.TestCase):
     def test_c1_pt_policy_covers_meta(self):
         t = _text("privacidade")
         self.assertIn(f"Versão: {VERSION}", t)
-        self.assertIn("9 de dezembro de 2026", t)
+        self.assertIn("16 de dezembro de 2026", t)
         for needle in (
             "Meta Platforms",
             "identificador do clique no anúncio",
@@ -49,7 +49,7 @@ class PrivacyMeta(unittest.TestCase):
     def test_c1_en_policy_covers_meta(self):
         t = _text("en/privacy")
         self.assertIn(f"Version: {VERSION}", t)
-        self.assertIn("December 9, 2026", t)
+        self.assertIn("December 16, 2026", t)
         for needle in (
             "Meta Platforms",
             "ad click identifier",
