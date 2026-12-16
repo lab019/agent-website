@@ -54,6 +54,7 @@ PLAN_PATH = "/billing/v1/public/plan"
 PLANS_PATH = "/billing/v1/public/plans"
 PLANS_BLOCK = re.compile(r"<!--plans:begin-->.*?<!--plans:end-->", re.DOTALL)
 MAX_PLANS = 4
+CTA_HREF = "https://app.lab019.ai"  # the sign-up link of every card; the grid carries it (data-cta) for the browser
 TAGLINE_MAX = 80
 TIMEOUT_SECONDS = 20
 MAX_BODY_BYTES = 65536
@@ -184,7 +185,7 @@ def _plan_card(plan, fx):
         '<div class="price"><span class="amount">%s</span><span class="per">/ mês</span></div>'
         '<div class="credit-line">✓ %s* em créditos todo mês, para seus números e seu consumo</div>'
         '%s'
-        '<a class="btn btn-primary btn-lg" href="https://app.lab019.ai" data-signup>Testar grátis</a></article>'
+        '<a class="btn btn-primary btn-lg" href="%s" data-signup>Testar grátis</a></article>'
     ) % (
         " plan--recommended" if recommended else "",
         '<span class="tag">Recomendado</span>' if recommended else "",
@@ -193,7 +194,16 @@ def _plan_card(plan, fx):
         price,
         franchise_brl,
         '<ul>%s</ul>' % items if items else "",
+        CTA_HREF,
     ), cents
+
+
+def plans_signature(text):
+    """FNV-1a 32 bits (8 hex digits) of the UTF-8 bytes: cheap, stable, the same in Python and in the browser."""
+    value = 0x811C9DC5
+    for byte in text.encode("utf-8"):
+        value = ((value ^ byte) * 0x01000193) & 0xFFFFFFFF
+    return "%08x" % value
 
 
 def build_plans(payload):
@@ -221,7 +231,10 @@ def build_plans(payload):
         card, cents = _plan_card(plan, fx)
         cards.append(card)
         prices.append(cents)
-    return {"cards": '<div class="plans-grid" style="--n:%d">%s</div>' % (len(cards), "".join(cards)), "plan_price_from": format_brl(Decimal(min(prices)) / 100)}
+    inner = "".join(cards)
+    # data-sig: FNV-1a of the cards, so assets/live-pricing.js redraws the block only when the billing now answers
+    # something else than what this build wrote (the same function lives in the script; tests keep them equal).
+    return {"cards": '<div class="plans-grid" style="--n:%d" data-sig="%s" data-cta="%s">%s</div>' % (len(cards), plans_signature(inner), CTA_HREF, inner), "plan_price_from": format_brl(Decimal(min(prices)) / 100)}
 
 
 def fetch_plans(base_url, opener=urllib.request.urlopen, timeout=TIMEOUT_SECONDS):

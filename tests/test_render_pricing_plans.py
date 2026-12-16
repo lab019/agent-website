@@ -10,6 +10,9 @@ No network: a fake opener answers at the HTTP edge. Stdlib only.
 import contextlib
 import io
 import json
+import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -132,6 +135,55 @@ class PlansOnSale(unittest.TestCase):
         self.assertIn("OLD", out)  # the card in the source stays
         self.assertIn("a partir de R$ 199", out)  # the fee of the plan the billing already gave
         self.assertIn("warning: plans not rendered", err)
+
+
+class BrowserParity(unittest.TestCase):
+    """LIC-4059: assets/live-pricing.js redraws the plans in the browser; it must write the same cards as the build."""
+
+    def _browser(self, payload):
+        script = (
+            "const live = require(process.argv[1]);"
+            "const out = live.plansHtml(JSON.parse(process.argv[2]), 'https://app.lab019.ai');"
+            "process.stdout.write(JSON.stringify(out));"
+        )
+        done = subprocess.run(
+            ["node", "-e", script, str(ROOT / "site" / "assets" / "live-pricing.js"), json.dumps(payload)],
+            capture_output=True, text=True, check=True,
+        )
+        return json.loads(done.stdout)
+
+    @unittest.skipIf(shutil.which("node") is None, "node is not installed")
+    def test_the_browser_writes_the_same_grid_as_the_build_for_the_same_answer(self):
+        evil = json.loads(json.dumps(PLANS))
+        evil["plans"][0]["name"] = ' <b>"Básico" & \'Co\'</b> '
+        evil["plans"][0]["tagline"] = "Chat & \"voz\""
+        bare = json.loads(json.dumps(PLANS))
+        bare["plans"][0]["profile"] = None
+        bare["plans"][1]["profile"]["channels"] = ["chat", "carrier-pigeon", "voice"]
+        unordered = json.loads(json.dumps(PLANS))
+        unordered["plans"].reverse()
+        no_franchise = json.loads(json.dumps(PLANS))
+        no_franchise["plans"][0]["franchise_credits"] = None
+        for payload in (PLANS, evil, bare, unordered, no_franchise):
+            self.assertEqual(self._browser(payload), render_pricing.build_plans(payload)["cards"])
+
+    @unittest.skipIf(shutil.which("node") is None, "node is not installed")
+    def test_the_browser_refuses_what_the_build_refuses(self):
+        for broken in (
+            {"plans": [], "fx_brl_per_usd": "4"},
+            dict(PLANS, plans=[dict(PLANS["plans"][0], price_brl_cents=0)]),
+            dict(PLANS, plans=[dict(p, recommended=True) for p in PLANS["plans"]]),
+            dict(PLANS, plans=[dict(PLANS["plans"][0], tagline="x" * 81)]),
+            dict(PLANS, fx_brl_per_usd=None),
+        ):
+            self.assertIsNone(self._browser(broken))
+            with self.assertRaises(render_pricing.PlanUnavailable):
+                render_pricing.build_plans(broken)
+
+    def test_the_signature_written_by_the_build_is_the_one_of_its_cards(self):
+        grid = render_pricing.build_plans(PLANS)["cards"]
+        inner = re.sub(r'^<div class="plans-grid"[^>]*>', "", grid)[: -len("</div>")]
+        self.assertIn('data-sig="%s"' % render_pricing.plans_signature(inner), grid)
 
 
 if __name__ == "__main__":
