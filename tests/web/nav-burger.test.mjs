@@ -63,6 +63,7 @@ test('every page with a menu bar ships the closed burger, the shared script and 
     assert.match(html, /assets\/nav-menu\.css/, `${path}: nav-menu.css is not loaded`)
     const preco = [...header.matchAll(/<a href="([^"]+)">Preço<\/a>/g)]
     assert.equal(preco.length, 1, `${path}: the menu must have one Preço link`)
+    assert.equal(preco[0][1], '/preco/', `${path}: the Preço link of the menu must point to /preco/`)
   }
 })
 

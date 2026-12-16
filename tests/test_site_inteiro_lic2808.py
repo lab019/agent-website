@@ -185,6 +185,8 @@ class NoFixedValues(unittest.TestCase):
         # LIC-4059: with several plans on sale no page calls one of them "o plano padrão"
         for page in SITE.rglob("*.html"):
             self.assertNotRegex(page.read_text(encoding="utf-8"), r"(?i)plano padr", str(page))
+            # nor does any page use the old plan name "Padrão" (plan names come from the configuration)
+            self.assertNotRegex(page.read_text(encoding="utf-8"), r"\bPadrão\b", str(page))
 
     def test_deploy_still_renders_pricing_on_site(self):
         deploy = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(
