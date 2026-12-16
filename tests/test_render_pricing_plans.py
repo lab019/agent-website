@@ -3,6 +3,7 @@
 critério -> teste
 c1 | the page shows one card per plan on sale, in order, with tagline, price, recommended | test_cards_follow_the_storefront_order_and_mark_the_recommended
 c1 | texts coming from the billing are escaped and a plan without what the card needs is refused | test_billing_texts_are_escaped_and_an_unusable_plan_is_refused
+c3 | meta and JSON-LD follow the lowest fee on sale (offers.price, "a partir de") | test_cards_follow_the_storefront_order_and_mark_the_recommended
 c2 | /plans missing or unusable: the build still succeeds and keeps the single-plan card          | test_a_missing_plans_route_keeps_the_single_plan_card
 
 No network: a fake opener answers at the HTTP edge. Stdlib only.
@@ -42,6 +43,8 @@ PLANS = {
 PAGE = (
     '<section><div class="pricing-wrap pricing-wrap--plans"><!--plans:begin--><article class="plan">OLD</article>'
     '<!--plans:end--><article id="enterprise">ENT</article></div><p>a partir de {{plan_price_from|FB}}</p></section>'
+    '<meta name="description" content="Planos a partir de {{plan_price_from|FB}} por mês" />'
+    '<script type="application/ld+json">{"offers": {"price": "{{plan_price_number|FB}}"}}</script>'
 )
 
 
@@ -99,6 +102,8 @@ class PlansOnSale(unittest.TestCase):
         self.assertIn("R$ 99", out)
         self.assertIn("R$ 199", out)
         self.assertIn("a partir de R$ 99", out)  # the lowest fee of the plans on sale
+        self.assertIn('content="Planos a partir de R$ 99 por mês"', out)  # meta follows the lowest fee
+        self.assertIn('"price": "99.00"', out)  # JSON-LD offers.price is that same lowest fee
         self.assertIn("Sem disparos", out)  # what a plan does not include is said, not hidden
         self.assertIn("12 modelos de IA", out)
         self.assertIn("Teto de gasto por ciclo de R$ 400*", out)  # 100 USD x 4
@@ -133,6 +138,7 @@ class PlansOnSale(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("OLD", out)  # the card in the source stays
         self.assertIn("a partir de R$ 199", out)  # the fee of the plan the billing already gave
+        self.assertIn('"price": "199.00"', out)  # and so does the JSON-LD
         self.assertIn("warning: plans not rendered", err)
 
 

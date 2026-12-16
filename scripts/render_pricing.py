@@ -11,7 +11,8 @@ the HTML files, so no price is ever written in the repo or in a repo Variable:
 
     {{plan_price|fallback}}      -> the monthly fee in reais
     {{plan_price_number|fallback}} -> the monthly fee as a plain decimal (dot, 2 places,
-                                    no symbol), for structured data
+                                    no symbol), for structured data; with several plans on sale
+                                    (LIC-4059) the lowest one, the same as plan_price_from
     {{plan_franchise|fallback}}  -> the same amount: the whole monthly fee becomes credits
     {{trial_credit|fallback}}    -> trial credit in whole reais (micro-USD x rate, half-up)
     {{plan_endpoint|fallback}}   -> the plan URL the build read, for the browser (LIC-3885)
@@ -206,8 +207,12 @@ def plans_signature(text):
     return "%08x" % value
 
 
+def _plain_decimal(cents):
+    return "{:.2f}".format((Decimal(cents) / 100).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
 def build_plans(payload):
-    """From the billing's /plans payload: ({'cards': html, 'plan_price_from': text}); raise PlanUnavailable if unusable."""
+    """From the billing's /plans payload: ({'cards': html, 'plan_price_from': text, 'plan_price_number': text}); raise PlanUnavailable if unusable."""
     if not isinstance(payload, dict) or not isinstance(payload.get("plans"), list) or not payload["plans"]:
         raise PlanUnavailable("billing plans is not a non-empty list")
     plans = payload["plans"]
@@ -234,7 +239,7 @@ def build_plans(payload):
     inner = "".join(cards)
     # data-sig: FNV-1a of the cards, so assets/live-pricing.js redraws the block only when the billing now answers
     # something else than what this build wrote (the same function lives in the script; tests keep them equal).
-    return {"cards": '<div class="plans-grid" style="--n:%d" data-sig="%s" data-cta="%s">%s</div>' % (len(cards), plans_signature(inner), CTA_HREF, inner), "plan_price_from": format_brl(Decimal(min(prices)) / 100)}
+    return {"cards": '<div class="plans-grid" style="--n:%d" data-sig="%s" data-cta="%s">%s</div>' % (len(cards), plans_signature(inner), CTA_HREF, inner), "plan_price_from": format_brl(Decimal(min(prices)) / 100), "plan_price_number": _plain_decimal(min(prices))}
 
 
 def fetch_plans(base_url, opener=urllib.request.urlopen, timeout=TIMEOUT_SECONDS):
@@ -305,6 +310,7 @@ def main(argv, env=None, opener=urllib.request.urlopen):
             plans = build_plans(fetch_plans(base, opener=opener))
             config["plans_cards"] = plans["cards"]
             config["plan_price_from"] = plans["plan_price_from"]
+            config["plan_price_number"] = plans["plan_price_number"]  # JSON-LD offers.price = the same lowest fee
         except PlanUnavailable as exc:
             print("warning: plans not rendered, keeping the single-plan card: %s" % exc, file=sys.stderr)
     except PlanUnavailable as exc:
