@@ -94,6 +94,7 @@ test('on every page, a click on a menu link closes the menu; Esc closes it and g
     assert.equal(classes.has('open'), true, path)
     doc.listeners.keydown({ key: 'Escape' })
     assert.equal(classes.has('open'), false, path)
+    assert.equal(burgerAttrs['aria-expanded'], 'false', path)
     assert.equal(doc.focused, 'burger', path)
   }
 })
