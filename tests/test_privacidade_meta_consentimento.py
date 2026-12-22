@@ -12,9 +12,9 @@ import unittest
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "site"
-# Current policy version (bumped on 2026-12-22 for the TypeSafe AI (Jev) operator, LIC-4097; before: 2026-12-16, DeepSeek and Voyage AI operators; before that: 2026-12-09, MCP connector section, LIC-3932; the cookie notice text version
+# Current policy version (bumped on 2026-12-23 for the TypeSafe AI (Jev) model-choice use, LIC-4097; before: 2026-12-22, TypeSafe AI (Jev) operator; 2026-12-16, DeepSeek and Voyage AI operators; before that: 2026-12-09, MCP connector section, LIC-3932; the cookie notice text version
 # is separate: CONSENT_TEXT_VERSION in assets/analytics.js).
-VERSION = "2026-12-22"
+VERSION = "2026-12-23"
 
 
 def _text(page: str) -> str:
@@ -27,7 +27,7 @@ class PrivacyMeta(unittest.TestCase):
     def test_c1_pt_policy_covers_meta(self):
         t = _text("privacidade")
         self.assertIn(f"Versão: {VERSION}", t)
-        self.assertIn("22 de dezembro de 2026", t)
+        self.assertIn("23 de dezembro de 2026", t)
         for needle in (
             "Meta Platforms",
             "identificador do clique no anúncio",
@@ -49,7 +49,7 @@ class PrivacyMeta(unittest.TestCase):
     def test_c1_en_policy_covers_meta(self):
         t = _text("en/privacy")
         self.assertIn(f"Version: {VERSION}", t)
-        self.assertIn("December 22, 2026", t)
+        self.assertIn("December 23, 2026", t)
         for needle in (
             "Meta Platforms",
             "ad click identifier",
@@ -71,7 +71,7 @@ class PrivacyMeta(unittest.TestCase):
 
 class PrivacyTypeSafeJev(unittest.TestCase):
     """LIC-4097 (decision 585): TypeSafe AI (Jev) is listed as an operator, with what it receives, in both languages.
-    Only facts from the code: no country, region or training claim (the docs do not say)."""
+    Facts from the code: the model-choice excerpt is not masked and the endpoint is in the United States; no training/retention claim (the docs do not say)."""
 
     def test_pt_lists_typesafe_jev_with_the_data_it_receives(self):
         t = _text("privacidade")
@@ -83,6 +83,10 @@ class PrivacyTypeSafeJev(unittest.TestCase):
             "até 1.500",
             "últimas 30 mensagens (até 20.000 caracteres)",
             "e-mail, CPF e telefone são trocados por marcadores",
+            "qual modelo de IA responde cada mensagem recebida",
+            "não passa por troca por marcadores",
+            "todos os canais de texto, menos voz",
+            "fica nos Estados Unidos",
         ):
             self.assertIn(needle, t, needle)
 
@@ -96,6 +100,10 @@ class PrivacyTypeSafeJev(unittest.TestCase):
             "up to 1,500",
             "last 30 messages (up to 20,000 characters)",
             "email, tax ID (CPF) and phone numbers are replaced by placeholders",
+            "which AI model answers each incoming message",
+            "is not replaced by placeholders",
+            "all text channels, except voice",
+            "is in the United States",
         ):
             self.assertIn(needle, t, needle)
 
