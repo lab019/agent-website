@@ -12,9 +12,9 @@ import unittest
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "site"
-# Current policy version (bumped on 2026-12-16 for the DeepSeek and Voyage AI operators; before: 2026-12-09, MCP connector section, LIC-3932; the cookie notice text version
+# Current policy version (bumped on 2026-12-22 for the TypeSafe AI (Jev) operator, LIC-4097; before: 2026-12-16, DeepSeek and Voyage AI operators; before that: 2026-12-09, MCP connector section, LIC-3932; the cookie notice text version
 # is separate: CONSENT_TEXT_VERSION in assets/analytics.js).
-VERSION = "2026-12-16"
+VERSION = "2026-12-22"
 
 
 def _text(page: str) -> str:
@@ -27,7 +27,7 @@ class PrivacyMeta(unittest.TestCase):
     def test_c1_pt_policy_covers_meta(self):
         t = _text("privacidade")
         self.assertIn(f"Versão: {VERSION}", t)
-        self.assertIn("16 de dezembro de 2026", t)
+        self.assertIn("22 de dezembro de 2026", t)
         for needle in (
             "Meta Platforms",
             "identificador do clique no anúncio",
@@ -49,7 +49,7 @@ class PrivacyMeta(unittest.TestCase):
     def test_c1_en_policy_covers_meta(self):
         t = _text("en/privacy")
         self.assertIn(f"Version: {VERSION}", t)
-        self.assertIn("December 16, 2026", t)
+        self.assertIn("December 22, 2026", t)
         for needle in (
             "Meta Platforms",
             "ad click identifier",
@@ -65,6 +65,37 @@ class PrivacyMeta(unittest.TestCase):
             "How long we keep the IP address and browser",
             "erased when the account is closed",
             "We do not send your email, phone number or name",
+        ):
+            self.assertIn(needle, t, needle)
+
+
+class PrivacyTypeSafeJev(unittest.TestCase):
+    """LIC-4097 (decision 585): TypeSafe AI (Jev) is listed as an operator, with what it receives, in both languages.
+    Only facts from the code: no country, region or training claim (the docs do not say)."""
+
+    def test_pt_lists_typesafe_jev_with_the_data_it_receives(self):
+        t = _text("privacidade")
+        for needle in (
+            "TypeSafe AI (Jev)",
+            "sem gerar texto",
+            "o assunto mudou",
+            "até 2.000 caracteres",
+            "até 1.500",
+            "últimas 30 mensagens (até 20.000 caracteres)",
+            "e-mail, CPF e telefone são trocados por marcadores",
+        ):
+            self.assertIn(needle, t, needle)
+
+    def test_en_lists_typesafe_jev_with_the_data_it_receives(self):
+        t = _text("en/privacy")
+        for needle in (
+            "TypeSafe AI (Jev)",
+            "without generating text",
+            "the subject changed",
+            "up to 2,000 characters",
+            "up to 1,500",
+            "last 30 messages (up to 20,000 characters)",
+            "email, tax ID (CPF) and phone numbers are replaced by placeholders",
         ):
             self.assertIn(needle, t, needle)
 
