@@ -82,10 +82,9 @@ class PrivacyTypeSafeJev(unittest.TestCase):
             "até 2.000 caracteres",
             "até 1.500",
             "últimas 30 mensagens (até 20.000 caracteres)",
-            "e-mail, CPF e telefone são trocados por marcadores",
+            "em todos esses usos e-mail, CPF e telefone são trocados por marcadores antes do envio",
             "qual modelo de IA responde cada mensagem recebida",
-            "com e-mail, CPF e telefone trocados por marcadores antes do envio",
-            "todos os canais de texto, menos voz",
+                        "todos os canais de texto, menos voz",
             "fica nos Estados Unidos",
         ):
             self.assertIn(needle, t, needle)
@@ -99,9 +98,8 @@ class PrivacyTypeSafeJev(unittest.TestCase):
             "up to 2,000 characters",
             "up to 1,500",
             "last 30 messages (up to 20,000 characters)",
-            "email, tax ID (CPF) and phone numbers are replaced by placeholders",
+            "in all these uses email, tax ID (CPF) and phone numbers are replaced by placeholders before sending",
             "which AI model answers each incoming message",
-            "with email, tax ID (CPF) and phone numbers replaced by placeholders before sending",
             "all text channels, except voice",
             "is in the United States",
         ):
