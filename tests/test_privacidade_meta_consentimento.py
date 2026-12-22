@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "site"
-# Current policy version (bumped on 2026-12-22 for the TypeSafe AI (Jev) operator, LIC-4097; before: 2026-12-16, DeepSeek and Voyage AI operators; before that: 2026-12-09, MCP connector section, LIC-3932; the cookie notice text version
+# Current policy version (updated on 2026-12-22 (same day as the Jev operator entry) for the TypeSafe AI (Jev) uses and masking, LIC-4097; before that, on 2026-12-22: TypeSafe AI (Jev) operator; 2026-12-16, DeepSeek and Voyage AI operators; before that: 2026-12-09, MCP connector section, LIC-3932; the cookie notice text version
 # is separate: CONSENT_TEXT_VERSION in assets/analytics.js).
 VERSION = "2026-12-22"
 
@@ -71,7 +71,7 @@ class PrivacyMeta(unittest.TestCase):
 
 class PrivacyTypeSafeJev(unittest.TestCase):
     """LIC-4097 (decision 585): TypeSafe AI (Jev) is listed as an operator, with what it receives, in both languages.
-    Only facts from the code: no country, region or training claim (the docs do not say)."""
+    Facts from the code: the model-choice excerpt is masked (placeholders) and the endpoint is in the United States; no training/retention claim (the docs do not say)."""
 
     def test_pt_lists_typesafe_jev_with_the_data_it_receives(self):
         t = _text("privacidade")
@@ -82,7 +82,10 @@ class PrivacyTypeSafeJev(unittest.TestCase):
             "até 2.000 caracteres",
             "até 1.500",
             "últimas 30 mensagens (até 20.000 caracteres)",
-            "e-mail, CPF e telefone são trocados por marcadores",
+            "em todos esses usos e-mail, CPF e telefone são trocados por marcadores antes do envio",
+            "qual modelo de IA responde cada mensagem recebida",
+            "todos os canais de texto, menos voz",
+            "fica nos Estados Unidos",
         ):
             self.assertIn(needle, t, needle)
 
@@ -95,7 +98,10 @@ class PrivacyTypeSafeJev(unittest.TestCase):
             "up to 2,000 characters",
             "up to 1,500",
             "last 30 messages (up to 20,000 characters)",
-            "email, tax ID (CPF) and phone numbers are replaced by placeholders",
+            "in all these uses email, tax ID (CPF) and phone numbers are replaced by placeholders before sending",
+            "which AI model answers each incoming message",
+            "all text channels, except voice",
+            "is in the United States",
         ):
             self.assertIn(needle, t, needle)
 
