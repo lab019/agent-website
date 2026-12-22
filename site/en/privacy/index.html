@@ -48,8 +48,8 @@
   <span class="eyebrow">Legal</span>
   <h1>Privacy Policy</h1>
   <p class="legal-meta">
-    <span><strong>Version:</strong> 2026-12-16</span>
-    <span><strong>Effective from:</strong> December 16, 2026</span>
+    <span><strong>Version:</strong> 2026-12-22</span>
+    <span><strong>Effective from:</strong> December 22, 2026</span>
   </p>
   <p class="legal-intro">
     This Policy explains how <strong>Lab019</strong> processes your personal data when you use
@@ -209,6 +209,7 @@
             <tr><td>AI model providers (e.g. Maritaca, Anthropic, Google, OpenAI, AWS Bedrock)</td><td>Generate agent responses</td></tr>
             <tr><td>DeepSeek (language models; company and processing in China) — only when your configuration picks a DeepSeek model</td><td>Generate agent responses</td></tr>
             <tr><td>Voyage AI (USA) — knowledge base result reranking</td><td>Sort the knowledge base passages found for a question by relevance (receives the question and those passages)</td></tr>
+            <tr><td>TypeSafe AI (Jev) — classification of conversation excerpts</td><td>Classify an excerpt of the conversation, without generating text, to decide: whether the subject changed in a long conversation (and the history should be summarized); whether an incoming message from a contact in a campaign asks to stop receiving, tries to give instructions to the agent, is urgent, asks for a person or carries sensitive data; and what the outcome of an already closed campaign conversation was. It receives only an excerpt: up to 2,000 characters for the subject change, up to 1,500 for the incoming message and the last 30 messages (up to 20,000 characters) for the evaluation; for the incoming message and the evaluation, email, tax ID (CPF) and phone numbers are replaced by placeholders before sending</td></tr>
             <tr><td>Voice infrastructure (e.g. LiveKit and STT/TTS providers)</td><td>Real-time voice calls</td></tr>
             <tr><td>Authentication and database (e.g. Supabase)</td><td>Login and account storage</td></tr>
             <tr><td>Payments (Stripe)</td><td>Subscription, top-ups and billing</td></tr>
