@@ -71,7 +71,7 @@ class PrivacyMeta(unittest.TestCase):
 
 class PrivacyTypeSafeJev(unittest.TestCase):
     """LIC-4097 (decision 585): TypeSafe AI (Jev) is listed as an operator, with what it receives, in both languages.
-    Facts from the code: the model-choice excerpt is not masked and the endpoint is in the United States; no training/retention claim (the docs do not say)."""
+    Facts from the code: the model-choice excerpt is masked (placeholders) and the endpoint is in the United States; no training/retention claim (the docs do not say)."""
 
     def test_pt_lists_typesafe_jev_with_the_data_it_receives(self):
         t = _text("privacidade")
@@ -84,7 +84,7 @@ class PrivacyTypeSafeJev(unittest.TestCase):
             "últimas 30 mensagens (até 20.000 caracteres)",
             "e-mail, CPF e telefone são trocados por marcadores",
             "qual modelo de IA responde cada mensagem recebida",
-            "não passa por troca por marcadores",
+            "com e-mail, CPF e telefone trocados por marcadores antes do envio",
             "todos os canais de texto, menos voz",
             "fica nos Estados Unidos",
         ):
@@ -101,7 +101,7 @@ class PrivacyTypeSafeJev(unittest.TestCase):
             "last 30 messages (up to 20,000 characters)",
             "email, tax ID (CPF) and phone numbers are replaced by placeholders",
             "which AI model answers each incoming message",
-            "is not replaced by placeholders",
+            "with email, tax ID (CPF) and phone numbers replaced by placeholders before sending",
             "all text channels, except voice",
             "is in the United States",
         ):
