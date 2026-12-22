@@ -12,9 +12,9 @@ import unittest
 from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent / "site"
-# Current policy version (bumped on 2026-12-23 for the TypeSafe AI (Jev) model-choice use, LIC-4097; before: 2026-12-22, TypeSafe AI (Jev) operator; 2026-12-16, DeepSeek and Voyage AI operators; before that: 2026-12-09, MCP connector section, LIC-3932; the cookie notice text version
+# Current policy version (updated on 2026-12-22 (same day as the Jev operator entry) for the TypeSafe AI (Jev) uses and masking, LIC-4097; before that, on 2026-12-22: TypeSafe AI (Jev) operator; 2026-12-16, DeepSeek and Voyage AI operators; before that: 2026-12-09, MCP connector section, LIC-3932; the cookie notice text version
 # is separate: CONSENT_TEXT_VERSION in assets/analytics.js).
-VERSION = "2026-12-23"
+VERSION = "2026-12-22"
 
 
 def _text(page: str) -> str:
@@ -27,7 +27,7 @@ class PrivacyMeta(unittest.TestCase):
     def test_c1_pt_policy_covers_meta(self):
         t = _text("privacidade")
         self.assertIn(f"Versão: {VERSION}", t)
-        self.assertIn("23 de dezembro de 2026", t)
+        self.assertIn("22 de dezembro de 2026", t)
         for needle in (
             "Meta Platforms",
             "identificador do clique no anúncio",
@@ -49,7 +49,7 @@ class PrivacyMeta(unittest.TestCase):
     def test_c1_en_policy_covers_meta(self):
         t = _text("en/privacy")
         self.assertIn(f"Version: {VERSION}", t)
-        self.assertIn("December 23, 2026", t)
+        self.assertIn("December 22, 2026", t)
         for needle in (
             "Meta Platforms",
             "ad click identifier",
@@ -84,7 +84,7 @@ class PrivacyTypeSafeJev(unittest.TestCase):
             "últimas 30 mensagens (até 20.000 caracteres)",
             "em todos esses usos e-mail, CPF e telefone são trocados por marcadores antes do envio",
             "qual modelo de IA responde cada mensagem recebida",
-                        "todos os canais de texto, menos voz",
+            "todos os canais de texto, menos voz",
             "fica nos Estados Unidos",
         ):
             self.assertIn(needle, t, needle)
