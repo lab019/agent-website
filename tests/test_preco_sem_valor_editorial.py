@@ -30,7 +30,8 @@ class PrecoSemValorEditorial(unittest.TestCase):
         cls.raw = raw
 
     def test_consumo_has_no_money_value_or_fx_hypothesis(self):
-        self.assertNotRegex(self.consumo, MONEY)
+        # the one fixed value the voice v4 block states (LIC-4123) is not an FX figure; the rest stays in the panel
+        self.assertNotRegex(self.consumo.replace("R$ 0,40 por minuto começado", ""), MONEY)
         self.assertNotRegex(self.consumo, r"por\s+US\$")
 
     def test_consumo_keeps_cost_margin_fx_rule(self):
