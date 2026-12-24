@@ -17,6 +17,10 @@ the HTML files, so no price is ever written in the repo or in a repo Variable:
     {{trial_credit|fallback}}    -> trial credit in whole reais (micro-USD x rate, half-up)
     {{plan_endpoint|fallback}}   -> the plan URL the build read, for the browser (LIC-3885)
     {{plan_price_from|fallback}} -> the lowest monthly fee among the plans on sale (LIC-4059), plain text
+    {{number_price_note|fallback}} -> one sentence with the monthly price of a local number in Brazil, read from
+                                    GET <PUBLIC_API_BASE>/billing/v1/pricing/number (LIC-4132, public, no org). This one is
+                                    optional: if the billing has no usable quote the fallback (empty) stays and the
+                                    page keeps the text it has, so the number price never breaks the build.
 
 LIC-4059: the page also reads GET <PUBLIC_API_BASE>/billing/v1/public/plans (every plan on sale, in the
 storefront order, with a short tagline, the recommended flag and a profile summary) and replaces what sits between
@@ -45,7 +49,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 TOKEN_PATTERN = re.compile(
-    r"\{\{(plan_price_number|plan_price_from|plan_price|plan_franchise|trial_credit|plan_endpoint)\|([^}]*)\}\}"
+    r"\{\{(plan_price_number|plan_price_from|plan_price|plan_franchise|trial_credit|plan_endpoint|number_price_note)"
+    r"\|([^}]*)\}\}"
 )
 LD_JSON_PATTERN = re.compile(r'(<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>)', re.DOTALL | re.IGNORECASE)
 LIVE_KEYS = {"plan_price": "price", "plan_franchise": "franchise", "trial_credit": "trial"}
@@ -53,6 +58,7 @@ API_BASE_PATTERN = re.compile(r"https://[A-Za-z0-9.-]+(?::[0-9]{1,5})?", re.ASCI
 DEFAULT_API_BASE = "https://api.lab019.ai"
 PLAN_PATH = "/billing/v1/public/plan"
 PLANS_PATH = "/billing/v1/public/plans"
+NUMBER_PRICE_PATH = "/billing/v1/pricing/number?country=BR&number_type=local"
 PLANS_BLOCK = re.compile(r"<!--plans:begin(?::([a-z]+))?-->.*?<!--plans:end-->", re.DOTALL)
 MAX_PLANS = 4
 CTA_HREF = "https://app.lab019.ai"  # the sign-up link of every card; the grid carries it (data-cta) for the browser
@@ -285,6 +291,55 @@ def fetch_plans(base_url, opener=urllib.request.urlopen, timeout=TIMEOUT_SECONDS
         raise PlanUnavailable("billing unreachable or unreadable at %s (%s)" % (url, exc)) from exc
 
 
+def _positive_decimal(raw):
+    """A billing money string ("8.50") as a positive Decimal, or None when it is absent or unusable."""
+    if not isinstance(raw, str):
+        return None
+    try:
+        value = Decimal(raw.strip())
+    except ArithmeticError:
+        return None
+    return value if value.is_finite() and value > 0 else None
+
+
+def format_usd(value):
+    """Format a Decimal as pt-BR dollars, always with cents (US$ 8,50)."""
+    whole, frac = "{:.2f}".format(value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)).split(".")
+    return "US$ %s,%s" % ("{:,}".format(int(whole)).replace(",", "."), frac)
+
+
+def build_number_price_note(quote):
+    """The sentence about a local number's monthly price from the billing's public quote, or None when the quote is
+    not usable: unavailable (a reason, never "free"), not a wallet quote, or no positive dollar amount. The amount in
+    reais is optional (the billing sends null without a fresh rate); the page then shows dollars only."""
+    if not isinstance(quote, dict) or quote.get("unavailable_reason") or quote.get("billing_model") != "wallet":
+        return None
+    usd = _positive_decimal(quote.get("monthly_price_usd"))
+    if usd is None:
+        return None
+    brl = _positive_decimal(quote.get("monthly_price_brl"))
+    price = "%s por mês (%s)" % (format_brl(brl), format_usd(usd)) if brl else "%s por mês" % format_usd(usd)
+    return " Um número local no Brasil sai a partir de %s, debitado do saldo." % html.escape(price)
+
+
+def fetch_number_quote(base_url, opener=urllib.request.urlopen, timeout=TIMEOUT_SECONDS):
+    """GET the public number quote; raise PlanUnavailable on any failure (the caller keeps the page text)."""
+    url = base_url + NUMBER_PRICE_PATH
+    request = urllib.request.Request(url, headers={"Accept": "application/json"})
+    try:
+        with opener(request, timeout=timeout) as response:
+            status = getattr(response, "status", None) or response.getcode()
+            if status != 200:
+                raise PlanUnavailable("billing answered HTTP %s at %s" % (status, url))
+            return json.loads(response.read(MAX_BODY_BYTES).decode("utf-8"))
+    except PlanUnavailable:
+        raise
+    except urllib.error.HTTPError as exc:
+        raise PlanUnavailable("billing answered HTTP %s at %s" % (exc.code, url)) from exc
+    except (OSError, ValueError) as exc:
+        raise PlanUnavailable("billing unreachable or unreadable at %s (%s)" % (url, exc)) from exc
+
+
 def _replace(match, config, live):
     name, fallback = match.groups()
     value = config.get(name)
@@ -338,6 +393,14 @@ def main(argv, env=None, opener=urllib.request.urlopen):
             config["plan_price_number"] = plans["plan_price_number"]  # JSON-LD offers.price = the same lowest fee
         except PlanUnavailable as exc:
             print("warning: plans not rendered, keeping the single-plan card: %s" % exc, file=sys.stderr)
+        try:
+            note = build_number_price_note(fetch_number_quote(base, opener=opener))
+            if note:
+                config["number_price_note"] = note
+            else:
+                print("warning: number price not rendered, the quote is not usable", file=sys.stderr)
+        except PlanUnavailable as exc:
+            print("warning: number price not rendered, keeping the page text: %s" % exc, file=sys.stderr)
     except PlanUnavailable as exc:
         print("error: site not rendered: %s" % exc, file=sys.stderr)
         return 1
