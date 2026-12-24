@@ -24,8 +24,9 @@ the HTML files, so no price is ever written in the repo or in a repo Variable:
     {{voice_price_note|fallback}} -> one sentence with the telephony price per started minute (received, landline and
                                     mobile call), read from GET <PUBLIC_API_BASE>/billing/v1/pricing/voice-minute
                                     (LIC-4123, public, no org). Optional like the number note: no usable quote keeps the
-                                    fallback (empty). The voice itself (R$ 0,40) stays in the page text: it is the fixed
-                                    price of the plan, not an exchange-rate figure.
+                                    fallback (empty).
+    {{voice_price|fallback}}     -> the price of the voice minute in reais with the PTAX asterisk (R$ 0,38*), from the
+                                    same quote; the fallback is the reference price of the decision (R$ 0,40).
 
 LIC-4059: the page also reads GET <PUBLIC_API_BASE>/billing/v1/public/plans (every plan on sale, in the
 storefront order, with a short tagline, the recommended flag and a profile summary) and replaces what sits between
@@ -54,7 +55,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 TOKEN_PATTERN = re.compile(
-    r"\{\{(plan_price_number|plan_price_from|plan_price|plan_franchise|trial_credit|plan_endpoint|number_price_note|voice_price_note)"
+    r"\{\{(plan_price_number|plan_price_from|plan_price|plan_franchise|trial_credit|plan_endpoint|number_price_note|voice_price_note|voice_price)"
     r"\|([^}]*)\}\}"
 )
 LD_JSON_PATTERN = re.compile(r'(<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>)', re.DOTALL | re.IGNORECASE)
@@ -347,13 +348,23 @@ def build_voice_price_note(quote):
             continue
         brl, usd = _positive_decimal(money.get("brl")), _positive_decimal(money.get("usd"))
         if brl:
-            parts.append("%s %s" % (format_brl(brl), label))
+            parts.append("%s* %s" % (format_brl(brl), label))  # converted at the PTAX: the page's asterisk
         elif usd:
             parts.append("%s %s" % (format_usd(usd), label))
     if not parts:
         return None
     joined = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " e " + parts[-1]
-    return " No câmbio de hoje, a telefonia sai a %s por minuto." % html.escape(joined)
+    return " Pela PTAX mais recente, a telefonia por minuto sai a %s." % html.escape(joined)
+
+
+def build_voice_price(quote):
+    """The voice minute in reais with the PTAX asterisk from the billing's public voice quote, or None when the quote
+    is not usable (not the v4 minute, no price, or no reais amount: the page then keeps the reference price)."""
+    if not isinstance(quote, dict) or quote.get("price_version") != "v4" or quote.get("unit") != "started_minute":
+        return None
+    voice = quote.get("voice")
+    brl = _positive_decimal(voice.get("brl")) if isinstance(voice, dict) else None
+    return None if brl is None else "%s*" % format_brl(brl)
 
 
 def fetch_number_quote(base_url, opener=urllib.request.urlopen, timeout=TIMEOUT_SECONDS):
@@ -436,7 +447,11 @@ def main(argv, env=None, opener=urllib.request.urlopen):
         except PlanUnavailable as exc:
             print("warning: plans not rendered, keeping the single-plan card: %s" % exc, file=sys.stderr)
         try:
-            voice_note = build_voice_price_note(fetch_voice_quote(base, opener=opener))
+            voice_quote = fetch_voice_quote(base, opener=opener)
+            voice_note = build_voice_price_note(voice_quote)
+            voice_price = build_voice_price(voice_quote)
+            if voice_price:
+                config["voice_price"] = voice_price
             if voice_note:
                 config["voice_price_note"] = voice_note
             else:

@@ -27,7 +27,7 @@ QUOTE = {
     "fx_brl_per_usd": "5.000000",
     "unavailable_reason": None,
 }
-PAGE = "<p>Telephony.{{voice_price_note|}}</p><p>{{plan_price|FB}}</p>"
+PAGE = "<p>Voice {{voice_price|R$ 0,40}}.{{voice_price_note|}}</p><p>{{plan_price|FB}}</p>"
 
 
 class Opener:
@@ -76,33 +76,39 @@ def build(voice):
         return code, (Path(tmp) / "preco.html").read_text(encoding="utf-8"), opener.urls, err.getvalue()
 
 
-class VoicePriceNote(unittest.TestCase):
-    def test_the_page_shows_the_telephony_price_of_each_call_type_from_the_billing_quote(self):
+REFERENCE = "<p>Voice R$ 0,40.</p>"  # what the page keeps when the quote is not usable
+
+
+class VoicePrices(unittest.TestCase):
+    def test_the_page_shows_the_voice_and_the_telephony_prices_from_the_billing_quote_with_the_ptax_mark(self):
         code, page, urls, _ = build(QUOTE)
         self.assertEqual(code, 0)
-        self.assertIn("a telefonia sai a R$ 0,10 numa ligação recebida, R$ 0,30 para telefone fixo e R$ 0,70 para celular por minuto", page)
+        self.assertIn("Voice R$ 0,35*.", page)
+        self.assertIn(
+            "Pela PTAX mais recente, a telefonia por minuto sai a R$ 0,10* numa ligação recebida, "
+            "R$ 0,30* para telefone fixo e R$ 0,70* para celular.",
+            page,
+        )
         self.assertTrue(any(u.endswith("/billing/v1/pricing/voice-minute") for u in urls))
         self.assertNotIn("{{", page)
 
-    def test_a_price_the_billing_could_not_make_is_never_published_as_free(self):
-        for quote in (
-            {**QUOTE, "telephony": {"inbound": None, "fixed": None, "mobile": None}},
-            {**QUOTE, "telephony": {"inbound": {"usd": "0", "brl": "0"}}},
+    def test_a_quote_the_billing_could_not_make_keeps_the_reference_price_and_the_build_passes(self):
+        unusable = (
+            {**QUOTE, "voice": None, "telephony": {"inbound": None, "fixed": None, "mobile": None}},
+            {**QUOTE, "voice": {"usd": "0", "brl": "0"}, "telephony": {"inbound": {"usd": "0", "brl": "0"}}},
             {**QUOTE, "price_version": "v3.1"},
             "not-a-quote",
-        ):
+            urllib.error.HTTPError("u", 429, "rate_limited", {}, None),
+        )
+        for quote in unusable:
             code, page, _, err = build(quote)
             self.assertEqual(code, 0)
-            self.assertTrue(page.startswith("<p>Telephony.</p>"), page)
+            self.assertTrue(page.startswith(REFERENCE), page)  # "a free minute" is never printed
             self.assertIn("voice price not rendered", err)
-        _, page, _, _ = build({**QUOTE, "telephony": {"mobile": {"usd": "0.1400", "brl": None}, "fixed": None}})
-        self.assertIn("a telefonia sai a US$ 0,14 para celular por minuto", page)
-
-    def test_a_billing_that_does_not_answer_keeps_the_page_text_and_the_build_passes(self):
-        code, page, _, err = build(urllib.error.HTTPError("u", 429, "rate_limited", {}, None))
-        self.assertEqual(code, 0)
-        self.assertTrue(page.startswith("<p>Telephony.</p>"), page)
-        self.assertIn("voice price not rendered", err)
+        # no reais amount (no fresh rate): dollars for the telephony, the reference price for the voice
+        _, page, _, _ = build({**QUOTE, "voice": {"usd": "0.0707", "brl": None},
+                               "telephony": {"mobile": {"usd": "0.1400", "brl": None}, "fixed": None}})
+        self.assertTrue(page.startswith("<p>Voice R$ 0,40. Pela PTAX mais recente, a telefonia por minuto sai a US$ 0,14 para celular.</p>"), page)
 
 
 if __name__ == "__main__":
