@@ -21,6 +21,11 @@ the HTML files, so no price is ever written in the repo or in a repo Variable:
                                     GET <PUBLIC_API_BASE>/billing/v1/pricing/number (LIC-4132, public, no org). This one is
                                     optional: if the billing has no usable quote the fallback (empty) stays and the
                                     page keeps the text it has, so the number price never breaks the build.
+    {{voice_price_note|fallback}} -> one sentence with the telephony price per started minute (received, landline and
+                                    mobile call), read from GET <PUBLIC_API_BASE>/billing/v1/pricing/voice-minute
+                                    (LIC-4123, public, no org). Optional like the number note: no usable quote keeps the
+                                    fallback (empty). The voice itself (R$ 0,40) stays in the page text: it is the fixed
+                                    price of the plan, not an exchange-rate figure.
 
 LIC-4059: the page also reads GET <PUBLIC_API_BASE>/billing/v1/public/plans (every plan on sale, in the
 storefront order, with a short tagline, the recommended flag and a profile summary) and replaces what sits between
@@ -49,7 +54,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 TOKEN_PATTERN = re.compile(
-    r"\{\{(plan_price_number|plan_price_from|plan_price|plan_franchise|trial_credit|plan_endpoint|number_price_note)"
+    r"\{\{(plan_price_number|plan_price_from|plan_price|plan_franchise|trial_credit|plan_endpoint|number_price_note|voice_price_note)"
     r"\|([^}]*)\}\}"
 )
 LD_JSON_PATTERN = re.compile(r'(<script\b[^>]*type="application/ld\+json"[^>]*>.*?</script>)', re.DOTALL | re.IGNORECASE)
@@ -59,6 +64,7 @@ DEFAULT_API_BASE = "https://api.lab019.ai"
 PLAN_PATH = "/billing/v1/public/plan"
 PLANS_PATH = "/billing/v1/public/plans"
 NUMBER_PRICE_PATH = "/billing/v1/pricing/number?country=BR&number_type=local"
+VOICE_PRICE_PATH = "/billing/v1/pricing/voice-minute"
 PLANS_BLOCK = re.compile(r"<!--plans:begin(?::([a-z]+))?-->.*?<!--plans:end-->", re.DOTALL)
 MAX_PLANS = 4
 CTA_HREF = "https://app.lab019.ai"  # the sign-up link of every card; the grid carries it (data-cta) for the browser
@@ -322,9 +328,45 @@ def build_number_price_note(quote):
     return " Um número local no Brasil sai a partir de %s, debitado do saldo." % html.escape(price)
 
 
+VOICE_TELEPHONY_LABELS = (("inbound", "numa ligação recebida"), ("fixed", "para telefone fixo"), ("mobile", "para celular"))
+
+
+def build_voice_price_note(quote):
+    """The sentence about the telephony price per started minute from the billing's public voice quote, or None when
+    it is not usable: not the v4 minute, or none of the three call types has a positive price (null is never free).
+    Each price is in reais, or in dollars when the billing sends no reais amount (no fresh rate)."""
+    if not isinstance(quote, dict) or quote.get("price_version") != "v4" or quote.get("unit") != "started_minute":
+        return None
+    telephony = quote.get("telephony")
+    if not isinstance(telephony, dict):
+        return None
+    parts = []
+    for key, label in VOICE_TELEPHONY_LABELS:
+        money = telephony.get(key)
+        if not isinstance(money, dict):
+            continue
+        brl, usd = _positive_decimal(money.get("brl")), _positive_decimal(money.get("usd"))
+        if brl:
+            parts.append("%s %s" % (format_brl(brl), label))
+        elif usd:
+            parts.append("%s %s" % (format_usd(usd), label))
+    if not parts:
+        return None
+    joined = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " e " + parts[-1]
+    return " No câmbio de hoje, a telefonia sai a %s por minuto." % html.escape(joined)
+
+
 def fetch_number_quote(base_url, opener=urllib.request.urlopen, timeout=TIMEOUT_SECONDS):
     """GET the public number quote; raise PlanUnavailable on any failure (the caller keeps the page text)."""
-    url = base_url + NUMBER_PRICE_PATH
+    return _fetch_public_quote(base_url + NUMBER_PRICE_PATH, opener, timeout)
+
+
+def fetch_voice_quote(base_url, opener=urllib.request.urlopen, timeout=TIMEOUT_SECONDS):
+    """GET the public voice minute quote; raise PlanUnavailable on any failure (the caller keeps the page text)."""
+    return _fetch_public_quote(base_url + VOICE_PRICE_PATH, opener, timeout)
+
+
+def _fetch_public_quote(url, opener, timeout):
     request = urllib.request.Request(url, headers={"Accept": "application/json"})
     try:
         with opener(request, timeout=timeout) as response:
@@ -393,6 +435,14 @@ def main(argv, env=None, opener=urllib.request.urlopen):
             config["plan_price_number"] = plans["plan_price_number"]  # JSON-LD offers.price = the same lowest fee
         except PlanUnavailable as exc:
             print("warning: plans not rendered, keeping the single-plan card: %s" % exc, file=sys.stderr)
+        try:
+            voice_note = build_voice_price_note(fetch_voice_quote(base, opener=opener))
+            if voice_note:
+                config["voice_price_note"] = voice_note
+            else:
+                print("warning: voice price not rendered, the quote is not usable", file=sys.stderr)
+        except PlanUnavailable as exc:
+            print("warning: voice price not rendered, keeping the page text: %s" % exc, file=sys.stderr)
         try:
             note = build_number_price_note(fetch_number_quote(base, opener=opener))
             if note:
