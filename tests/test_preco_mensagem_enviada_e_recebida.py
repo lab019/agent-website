@@ -33,13 +33,14 @@ class MensagemEnviadaERecebida(unittest.TestCase):
         preco = (SITE / "preco" / "index.html").read_text(encoding="utf-8")
         whatsapp = (SITE / "whatsapp" / "index.html").read_text(encoding="utf-8")
 
-        # /preco consumption card: every channel, agent or person, and no money value on the page
+        # /preco consumption card: every channel, agent or person, and no money value on the page, except the one
+        # reference price the voice v4 block carries as the fallback of its token (LIC-4123: R$ 0,40)
         start = preco.index('<section id="consumo"')
         consumo = preco[start:preco.index("</section>", start)]
         self.assertTrue(PHRASE in text(consumo), "consumo card lacks the phrase")
         for word in ("canais", "agente", "pessoa"):
             self.assertTrue(word in text(consumo), word)
-        self.assertNotRegex(consumo, MONEY)
+        self.assertNotRegex(text(consumo).replace("{{voice_price|R$ 0,40}}", ""), MONEY)
 
         # JSON-LD answer equals the visible FAQ answer (what the page says is what search shows)
         for raw, question in ((preco, "O que está incluso na mensalidade?"), (whatsapp, "Quanto custa?")):

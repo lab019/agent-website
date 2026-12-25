@@ -254,8 +254,11 @@ class PrecoV31(unittest.TestCase):
     # 7
     def test_c07_voz_whatsapp_byo_enterprise(self):
         t = self.t_preco
-        for termo in (r"PSTN", r"transcri", r"voz sint[eé]tica", r"modelo"):
-            self.has(t, termo, "/preco: voz decomposta sem '%s'" % termo)
+        # voz v4 (LIC-4123): R$ 0,40 por minuto começado, mais a telefonia por tipo de ligação; nada de PSTN decomposto
+        for termo in (r"\{\{voice_price\|R\$ 0,40\}\} por minuto come[cç]ado", r"telefonia", r"recebida", r"fixo", r"celular"):
+            self.has(t, termo, "/preco: voz v4 sem '%s'" % termo)
+        self.has(t, r"telefonia[^.]{0,80}por minuto[^.]{0,60}c[aâ]mbio", "/preco: telefonia sem 'por minuto' e 'câmbio'")
+        self.hasnt(t, r"PSTN", "/preco: ainda decompõe o minuto de voz em PSTN")
         self.has(t, r"categorias? da Meta[^.]{0,120}marketing[^.]{0,60}utilidade[^.]{0,60}autentica[cç][aã]o[^.]{0,60}servi[cç]o",
                  "/preco: WhatsApp por categoria da Meta (marketing, utilidade, autenticacao, servico) nao dito numa frase")
         self.has(t, r"BYOK[^.]{0,120}BYO Twilio[^.]{0,60}BYO Meta.{0,200}cobra\s+10\s?%",
