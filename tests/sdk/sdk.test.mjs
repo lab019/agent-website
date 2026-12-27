@@ -479,6 +479,9 @@ add('contract')('history, stop, conversations, newConversation and approve call 
     assert.equal(r.body.messageId, 'i1')
     assert.deepEqual(r.body.decisions, [{ actionId: 'a1', type: 'approve' }])
     assert.ok(r.headers['x-idempotency-key'])
+    // LIC-4258: an interrupt event also says which pause it is; the decision is sent with it.
+    await c.approve({ messageId: 'm2', interruptId: 'int-2' }, { actionId: 'a1', type: 'approve' })
+    assert.equal(gw.requests('POST', '/conversations/me/resume')[1].body.interruptId, 'int-2')
   })
 })
 
