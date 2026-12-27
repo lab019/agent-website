@@ -515,7 +515,9 @@ class Client {
   async approve(interrupt, decision) {
     const messageId = interrupt && typeof interrupt === 'object' ? interrupt.messageId || interrupt.interruptId : interrupt
     const decisions = Array.isArray(decision) ? decision : [decision]
-    return this._idempotent('/conversations/me/resume', { messageId, decisions })
+    // With the pause id the server refuses a decision for a pause that is no longer the current one.
+    const interruptId = interrupt && typeof interrupt === 'object' ? interrupt.interruptId : undefined
+    return this._idempotent('/conversations/me/resume', { messageId, interruptId, decisions })
   }
 
   stop() {
