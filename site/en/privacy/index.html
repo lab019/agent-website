@@ -176,10 +176,11 @@
       <h2><span class="num">4.</span>Conversation content and AI models</h2>
       <p>
         The platform routes your messages to AI models from different providers (for example,
-        Claude/Anthropic, Gemini/Google and GPT/OpenAI) to generate responses. When you (or your
-        configuration) choose a model, the necessary content is transmitted to its provider. When
-        the platform chooses the model on its own, it decides for each message, and the message
-        goes to the provider of the chosen model; the administrator can remove providers from
+        Claude/Anthropic, Gemini/Google and GPT/OpenAI) to generate responses.
+        To do so, the necessary content is transmitted to the provider of the model you (or your
+        configuration) choose. When you do not pin a model, the platform chooses one for each
+        message, according to what it requires and to cost. For that reason, messages of the same
+        conversation may go to different providers. The administrator can remove providers from
         that choice.
       </p>
       <ul>
@@ -208,13 +209,7 @@
             <tr><th>Processor / category</th><th>Purpose</th></tr>
           </thead>
           <tbody>
-            <tr><td>Anthropic (Claude models) — USA</td><td>Generate agent responses</td></tr>
-            <tr><td>OpenAI (GPT models) — USA</td><td>Generate agent responses</td></tr>
-            <tr><td>Google (Gemini models) — USA</td><td>Generate agent responses</td></tr>
-            <tr><td>xAI (Grok models), now SpaceX Super Intelligence LLC — USA</td><td>Generate agent responses</td></tr>
-            <tr><td>Mistral AI (Mistral models) — European Union</td><td>Generate agent responses</td></tr>
-            <tr><td>Z.ai (GLM models; Chinese group, processing in Singapore)</td><td>Generate agent responses</td></tr>
-            <tr><td>DeepSeek (DeepSeek models; company and processing in China) — China</td><td>Generate agent responses</td></tr>
+            <tr><td>AI model providers: Anthropic, OpenAI, Google and xAI (USA); Mistral (European Union); Z.ai (Chinese group, processing in Singapore); DeepSeek (China)</td><td>Generate agent responses</td></tr>
             <tr><td>Voyage AI (USA) — knowledge base result reranking</td><td>Sort the knowledge base passages found for a question by relevance (receives the question and those passages)</td></tr>
             <tr><td>TypeSafe AI (Jev) (USA) — classification of conversation excerpts</td><td>Classify an excerpt of the conversation, without generating text, to decide: which AI model answers each incoming message (a simpler one or a more capable one, when the agent uses automatic model choice); whether the subject changed in a long conversation (and the history should be summarized); whether an incoming message from a contact in a campaign asks to stop receiving, tries to give instructions to the agent, is urgent, asks for a person or carries sensitive data; and what the outcome of an already closed campaign conversation was. It receives only an excerpt, and in all these uses email, tax ID (CPF) and phone numbers are replaced by placeholders before sending: for the choice of model, the new message plus the last exchanges of the conversation (your messages and the agent's replies, without attachments, images or tool results), up to 2,000 characters, in all text channels, except voice, and only when the agent uses automatic model choice (a fixed model does not go through it); for the subject change, up to 2,000 characters; for the incoming message, up to 1,500; and for the evaluation, the last 30 messages (up to 20,000 characters). The TypeSafe service used in all these uses is in the United States</td></tr>
             <tr><td>Voice infrastructure (e.g. LiveKit and STT/TTS providers)</td><td>Real-time voice calls</td></tr>
