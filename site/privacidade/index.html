@@ -209,9 +209,11 @@
       <h2><span class="num">4.</span>Conteúdo das conversas e modelos de IA</h2>
       <p>
         A plataforma roteia suas mensagens para modelos de IA de diferentes provedores
-        (por exemplo, Sabiá/Maritaca, Claude/Anthropic, Gemini/Google e GPT/OpenAI) para
-        gerar as respostas. Para isso, o conteúdo necessário é transmitido ao provedor do
-        modelo que você (ou sua configuração) escolher.
+        (por exemplo, Claude/Anthropic, Gemini/Google e GPT/OpenAI) para gerar as respostas.
+        Quando você (ou sua configuração) escolhe um modelo, o conteúdo necessário é
+        transmitido ao provedor dele. Quando a plataforma escolhe o modelo sozinha, ela
+        decide a cada mensagem, e a mensagem vai ao fornecedor do modelo escolhido; o
+        administrador pode tirar fornecedores dessa escolha.
       </p>
       <ul>
         <li>Usamos o conteúdo das suas conversas para <strong>responder a você e operar o
@@ -241,8 +243,13 @@
             <tr><th>Operador / categoria</th><th>Para quê</th></tr>
           </thead>
           <tbody>
-            <tr><td>Provedores de modelos de IA (ex.: Maritaca, Anthropic, Google, OpenAI, AWS Bedrock)</td><td>Gerar as respostas do agente</td></tr>
-            <tr><td>DeepSeek (modelos de linguagem; empresa e processamento na China) — só quando a sua configuração escolher um modelo da DeepSeek</td><td>Gerar as respostas do agente</td></tr>
+            <tr><td>Anthropic (modelos Claude) — EUA</td><td>Gerar as respostas do agente</td></tr>
+            <tr><td>OpenAI (modelos GPT) — EUA</td><td>Gerar as respostas do agente</td></tr>
+            <tr><td>Google (modelos Gemini) — EUA</td><td>Gerar as respostas do agente</td></tr>
+            <tr><td>xAI (modelos Grok), hoje SpaceX Super Intelligence LLC — EUA</td><td>Gerar as respostas do agente</td></tr>
+            <tr><td>Mistral AI (modelos Mistral) — União Europeia</td><td>Gerar as respostas do agente</td></tr>
+            <tr><td>Z.ai (modelos GLM) — Singapura</td><td>Gerar as respostas do agente</td></tr>
+            <tr><td>DeepSeek (modelos DeepSeek; empresa e processamento na China) — China</td><td>Gerar as respostas do agente</td></tr>
             <tr><td>Voyage AI (EUA) — reordenação de resultados da base de conhecimento</td><td>Ordenar por relevância os trechos da sua base de conhecimento encontrados para uma pergunta (recebe a pergunta e esses trechos)</td></tr>
             <tr><td>TypeSafe AI (Jev) (EUA) — classificação de trechos de conversa</td><td>Classificar um trecho da conversa, sem gerar texto, para decidir: qual modelo de IA responde cada mensagem recebida (um mais simples ou um mais capaz, quando o agente usa a escolha automática de modelo); se o assunto mudou numa conversa longa (e o histórico deve ser resumido); se a mensagem recebida de um contato num disparo pede para parar de receber, tenta dar instruções ao agente, é urgente, pede uma pessoa ou traz dado sensível; e qual foi o resultado de uma conversa de disparo já encerrada. Recebe só um trecho, e em todos esses usos e-mail, CPF e telefone são trocados por marcadores antes do envio: na escolha do modelo, a mensagem nova mais as últimas trocas da conversa (as suas mensagens e as respostas do agente, sem anexos, imagens nem resultados de ferramentas), até 2.000 caracteres, em todos os canais de texto, menos voz, e só quando o agente usa a escolha automática de modelo (um modelo fixo não passa por aqui); na mudança de assunto, até 2.000 caracteres; na mensagem recebida, até 1.500; e na avaliação, as últimas 30 mensagens (até 20.000 caracteres). O serviço da TypeSafe usado em todos esses usos fica nos Estados Unidos</td></tr>
             <tr><td>Infraestrutura de voz (ex.: LiveKit e provedores de STT/TTS)</td><td>Chamadas de voz em tempo real</td></tr>
